@@ -12,6 +12,24 @@
   font-style: italic;
   font-display: swap;
 }
+/* Latin Extended-A letters the Latin subset lacks (the ő in Erdős); a few kilobytes,
+   fetched only by pages that use them. */
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader-latin-ext-subset-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0150-0151;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader-latin-ext-subset-italic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0150-0151;
+}
 @font-face {
   font-family: "Noto Serif Greek";
   src: url("fonts/noto-serif-greek-400-normal.woff2") format("woff2");
@@ -181,7 +199,14 @@ figcaption { margin-top: 0.8rem; }
   font-size: 0.8rem;
   font-variant-numeric: lining-nums tabular-nums;
 }
+.cell-rows { display: none; }
 .claim { color: var(--ink); }
+sub, sup { font-size: 0.7em; line-height: 0; }
+var { font-style: italic; }
+.formula { white-space: nowrap; font-variant-numeric: lining-nums; }
+/* A subscript and superscript stacked on one letter, as in typeset maths. */
+.ss { display: inline-flex; flex-direction: column; vertical-align: 0.38em; margin-left: 0.04em; font-size: 0.7em; line-height: 1.1; }
+.ss sup, .ss sub { font-size: 1em; line-height: inherit; vertical-align: baseline; }
 .type-plate { border: 1px solid var(--hairline); border-radius: 4px; padding: 1.25rem; }
 .type-plate [lang="grc"] { font-size: 1.9rem; line-height: 1.35; }
 code, pre, samp { font-family: "Plex Mono", monospace; font-size: 0.8em; font-weight: 400; }
@@ -197,6 +222,9 @@ pre {
   line-height: 1.8;
 }
 pre code, pre samp { font-size: 1em; }
+/* Commands are copied, not read: keep each one on its line and scroll instead of
+   breaking a path in the middle. */
+pre.run { white-space: pre; overflow-wrap: normal; }
 .type-plate pre { padding: 0; border: 0; margin: 0; font-size: 0.95rem; letter-spacing: 0.02em; }
 .type-plate .caption { margin: 0.65rem 0 0; }
 table { border-collapse: collapse; width: 100%; font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
@@ -241,9 +269,14 @@ li { margin-bottom: 0.65rem; }
 .site-footer p { max-width: none; margin-bottom: 0.6rem; }
 .site-footer a + a { margin-left: 1.25rem; }
 @media (min-width: 701px) {
+  /* Each section's title stays in view while its column scrolls past. */
+  .catalogue-section > h2 { position: sticky; top: 1.5rem; align-self: start; }
   .range-list { display: grid; grid-template-columns: minmax(9rem, 0.36fr) minmax(0, 1fr); }
   .range-list dt, .range-list dd { margin: 0; padding-block: 0.5rem; border-bottom: 1px solid var(--hairline); }
   .range-list dd { padding-left: 1.5rem; max-width: none; }
+}
+@media (min-width: 1001px) {
+  .repo-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
 }
 @media (max-width: 1000px) {
   .site-header, main, .site-footer { width: calc(100% - 48px); }
@@ -260,9 +293,14 @@ li { margin-bottom: 0.65rem; }
   .hero + .catalogue-section { margin-top: 2.5rem; }
   .work-entry { gap: 1.25rem; }
   .page-intro { padding-block: 3rem 2rem; }
+  /* Let the contributions table wrap its status column instead of scrolling. */
+  .table-scroll .seqs { min-width: 0; }
 }
 @media (max-width: 639px) {
   .cells { grid-template-columns: repeat(28, minmax(0, 1fr)); }
+  /* Two rows: "1 ... 56" under the grid would misplace cell 56, so say how it reads. */
+  .cell-labels { display: none; }
+  .cell-rows { display: block; margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--slate); }
   .type-plate [lang="grc"] { font-size: 1.4rem; }
 }
 @media (max-width: 480px) {
