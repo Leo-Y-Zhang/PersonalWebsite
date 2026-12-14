@@ -28,6 +28,16 @@ def writeup(level=0, platform="Bandit", date="2026-11-10"):
             "## What it teaches\nCheck file names carefully.\n")
 
 
+def explainer(level=1, section="Everyday radio security", date="2026-12-14", fmt="explainer"):
+    return (f"---\ntitle: Explainer {level}\nplatform: {section}\nlevel: {level}\n"
+            f"date: {date}\nskills: NFC, threat modelling\nformat: {fmt}\n---\n"
+            "## The question\nWhat does it reveal?\n\n"
+            "## How it works\nIt answers any reader.\n\n"
+            "## Where it breaks\nAnyone close can read it.\n\n"
+            "## What protects you\nA cryptogram per payment.\n\n"
+            "## Sources\n- [A paper](https://example.org/paper)\n")
+
+
 class SecurityPage(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(dir=ROOT)
@@ -79,7 +89,7 @@ class SecurityPage(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         page = self.out.read_text(encoding="utf-8")
         self.assertEqual(page.count("<article>"), 10)
-        self.assertIn("10 write-ups across 2 platforms, latest 10 November 2026", page)
+        self.assertIn("10 write-ups in 2 sections, latest 10 November 2026", page)
         self.assertNotIn("OWNER:", page)
         self.assertIn("Security from both sides", page)
         self.assertIn('href="https://github.com/Leo-Y-Zhang/PromptInjectionLab"', page)
@@ -121,7 +131,7 @@ class SecurityPage(unittest.TestCase):
         self.fixtures(1)
         result = self.run_tool("--min", "1")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("1 write-ups across 1 platform", self.out.read_text(encoding="utf-8"))
+        self.assertIn("1 write-ups in 1 section", self.out.read_text(encoding="utf-8"))
 
     def test_empty_page_in_progress(self):
         self.fixtures(0)
@@ -267,6 +277,49 @@ class SecurityPage(unittest.TestCase):
         page = self.out.read_text(encoding="utf-8")
         self.assertLess(page.index('>Other platform</h2>'), page.index('>Bandit</h2>'))
         self.assertIn("latest 10 November 2026", page)
+
+    def explainers(self, text):
+        folder = self.writeups / "explainers"
+        folder.mkdir(exist_ok=True)
+        path = folder / "piece.md"
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_explainer_format_builds_with_its_own_headings(self):
+        self.fixtures(2)
+        self.explainers(explainer())
+        result = self.run_tool("--min", "1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = self.out.read_text(encoding="utf-8")
+        self.assertEqual(page.count("<article>"), 3)
+        self.assertIn("3 write-ups in 2 sections", page)
+        self.assertIn(">Everyday radio security</h2>", page)
+        for heading in ("The question", "How it works", "Where it breaks",
+                        "What protects you", "Sources"):
+            self.assertIn(f"<h4>{heading}</h4>", page)
+        self.assertIn(" · Topics: NFC, threat modelling</p>", page)
+        self.assertIn('<a href="https://example.org/paper">A paper</a>', page)
+        # Level write-ups keep their own headings and label.
+        self.assertIn("<h4>What the level asked</h4>", page)
+        self.assertIn(" · Skills: ssh, reading files</p>", page)
+
+    def test_explainer_refuses_level_headings(self):
+        path = self.explainers(explainer().replace("## The question", "## What the level asked"))
+        self.assert_refused(path, 9, "expected heading ## The question")
+
+    def test_explainer_missing_sources(self):
+        path = self.explainers(explainer().split("## Sources")[0])
+        self.assert_refused(path, 21, "missing heading ## Sources")
+
+    def test_level_format_can_be_explicit(self):
+        self.mutate("skills: ssh, reading files\n", "skills: ssh, reading files\nformat: level\n")
+        result = self.run_tool()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.out.read_text(encoding="utf-8").count("<article>"), 10)
+
+    def test_unknown_format_refused(self):
+        path = self.explainers(explainer(fmt="essay"))
+        self.assert_refused(path, 7, "format must be level or explainer")
 
     def test_output_is_deterministic(self):
         self.fixtures()
