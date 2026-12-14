@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security write-ups · Leo Y. Zhang</title>
-<meta name="description" content="Security wargame and CTF level write-ups.">
+<meta name="description" content="Security write-ups: wargame and CTF levels, and explainers.">
 <link rel="canonical" href="https://leo-y-zhang.github.io/PersonalWebsite/security.html">
 <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1420" media="(prefers-color-scheme: dark)">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="avatar.png">
 <link rel="stylesheet" href="style.css">
 <meta property="og:title" content="Security write-ups · Leo Y. Zhang">
-<meta property="og:description" content="Security wargame and CTF level write-ups.">
+<meta property="og:description" content="Security write-ups: wargame and CTF levels, and explainers.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://leo-y-zhang.github.io/PersonalWebsite/security.html">
 <meta property="og:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="Leo Y. Zhang: combinatorics, game engines and software">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Security write-ups · Leo Y. Zhang">
-<meta name="twitter:description" content="Security wargame and CTF level write-ups.">
+<meta name="twitter:description" content="Security write-ups: wargame and CTF levels, and explainers.">
 <meta name="twitter:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
 </head>
 <body class="security-page">
@@ -35,7 +35,60 @@
 <main id="main">
 <div class="page-intro"><h1>Security write-ups</h1>
 <p class="deck">Security from both sides: how attacks work, and how well the defences against them hold up. The first piece is a registered study of four free prompt-injection detectors: two flagged every ordinary email and web page they were shown, and hiding an attack inside a short document cut ProtectAI v2's detection from 91% to 39%. <a href="https://github.com/Leo-Y-Zhang/PromptInjectionLab">Read the study</a>.</p>
-<p>In progress. Write-ups are added here level by level, starting with OverTheWire Bandit and then CyLab Security Academy.</p></div>
+<p>3 write-ups in 1 section, latest 14 December 2026</p></div>
+<section class="catalogue-section" aria-labelledby="platform-1"><h2 id="platform-1">Everyday radio security</h2><div class="section-content">
+<article><h3>What a contactless bank card says over the air</h3>
+<p class="writeup-meta"><time datetime="2026-12-14">14 December 2026</time> · Topics: NFC, EMV payments, threat modelling</p>
+<h4>The question</h4>
+<p>A contactless card answers any compatible reader held a few centimetres from it, with no PIN and
+no button to press. What can a stranger&#x27;s reader learn from it, and can that ever become a payment?</p>
+<h4>How it works</h4>
+<p>The card has no battery. A reader&#x27;s 13.56 MHz field powers the chip, and the two exchange short
+messages defined by the EMV standard that Visa, Mastercard and the other schemes share.</p>
+<ul><li>Before any payment, the reader can ask for the card&#x27;s public data: the card number and expiry date, which the terminal needs to route the payment.</li><li>The three-digit security code printed on the back is not stored on the chip.</li><li>To pay, the terminal sends the amount, the date and a fresh random number. The chip combines them with a secret key that never leaves the chip and returns a one-time code, a cryptogram, which the bank checks. A recording of one payment is therefore useless for the next.</li><li>Banks and regulators cap the amount of a single contactless payment, and after several contactless payments in a row the card asks for its PIN again.</li></ul>
+<h4>Where it breaks</h4>
+<p>The card number and expiry date can be read by anyone close enough, which is a privacy leak rather
+than a way to pay: in Europe most online card payments also ask for the security code, and often
+for approval in the banking app.</p>
+<p>The payment protocol itself has had real flaws, found by researchers rather than criminals:</p>
+<ul><li>Basin, Sasse and Toro-Pozo (IEEE Symposium on Security and Privacy, 2021) modelled the EMV protocol formally and found that some Visa contactless payments above the PIN limit could be completed without the PIN by someone altering the messages between a genuine card and terminal.</li><li>Radu, Chothia, Newton, Boureanu and Chen (IEEE Symposium on Security and Privacy, 2022) showed that a locked iPhone with a Visa card set up for Express Transit could be made to pay an ordinary reader, and that Visa&#x27;s protection against relaying a card&#x27;s signal to a distant terminal could be bypassed. They designed and tested a relay-resistant protocol in response.</li></ul>
+<p>Both attacks need the attacker&#x27;s equipment next to the victim&#x27;s card or phone during a live
+transaction, which is why they matter to the payment schemes more than to someone walking past.</p>
+<h4>What protects you</h4>
+<ul><li>The per-payment cryptogram: nothing a reader can collect from the card can be replayed as a payment.</li><li>Phone wallets send a device-specific number instead of the real card number and need the phone unlocked. The 2022 paper&#x27;s advice is to check that no Visa card is set as the Express Transit card.</li><li>Some banking apps let you turn contactless off for a card; checking statements and reporting unknown payments quickly covers the rest.</li></ul>
+<h4>Sources</h4>
+<ul><li><a href="https://emvrace.github.io/">Basin, Sasse and Toro-Pozo: The EMV Standard: Break, Fix, Verify (IEEE S&amp;P 2021)</a></li><li><a href="https://pure-oai.bham.ac.uk/ws/portalfiles/portal/183658106/practical_emv_rp.pdf">Radu, Chothia, Newton, Boureanu and Chen: Practical EMV Relay Protection (IEEE S&amp;P 2022)</a></li></ul>
+</article>
+<article><h3>Rolling codes and fixed codes</h3>
+<p class="writeup-meta"><time datetime="2026-12-14">14 December 2026</time> · Topics: Sub-GHz radio, remote keyless entry, cryptography</p>
+<h4>The question</h4>
+<p>Car keys, garage remotes and wireless doorbells all send a short radio message when a button is
+pressed, in Europe mostly around 433 MHz. Why can some of them be copied by recording a single
+press, while others cannot?</p>
+<h4>How it works</h4>
+<ul><li>A <strong>fixed-code</strong> remote sends the same message every time. The receiver only checks that the message matches the one it has learned. Many cheap doorbells and older gate and garage remotes work this way.</li><li>A <strong>rolling-code</strong> (code-hopping) remote keeps a counter. On every press it encrypts the counter with a secret key it shares with the receiver and sends the result, so no two presses look alike.</li><li>The receiver decrypts the message, checks that the counter is ahead of the last one it accepted, and moves its own counter forward. A recorded old message carries a counter the receiver has already passed, so replaying it does nothing.</li><li>The receiver accepts counters a little ahead of where it expects, because buttons get pressed out of range. A key pressed many times away from its receiver can drift beyond that window and stop working until it is resynchronised, which is why many car manuals include a resync procedure.</li></ul>
+<h4>Where it breaks</h4>
+<ul><li>A fixed code is a password shouted across the street: anyone who records one press has the key.</li><li>A rolling code is only as strong as its cipher and the way its keys are managed. Garcia, Oswald, Kasper and Pavlidès (USENIX Security 2016) found that remotes for Volkswagen Group cars built between 1995 and 2016 relied on a few worldwide master keys, so one extracted key exposed millions of vehicles. The same paper showed that the widely used Hitag2 scheme gives up its secret after eight signals from a remote have been overheard.</li><li>The authors also point out that the old advice of watching the indicators flash when locking is no longer enough when the remote itself is vulnerable.</li></ul>
+<h4>What protects you</h4>
+<ul><li>For anything that opens a door, use rolling-code remotes, or better, two-way systems in which the receiver sends a fresh challenge that the key must answer. Replace fixed-code gate and garage remotes.</li><li>Newer cars use stronger ciphers and two-way protocols; manufacturer updates and recalls matter.</li><li>With an older or aftermarket system there is little an owner can do without replacing it, so the researchers&#x27; practical advice is simply not to leave valuables in the car.</li><li>For a doorbell, a fixed code mostly means that someone else could ring it. The same weakness on a lock is a different matter, so the risk depends on what the signal opens.</li></ul>
+<h4>Sources</h4>
+<ul><li><a href="https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/garcia">Garcia, Oswald, Kasper and Pavlidès: Lock It and Still Lose It (USENIX Security 2016)</a></li><li><a href="https://kasper-oswald.de/gb/security-of-automotive-remote-keyless-entry-systems/">Kasper and Oswald: questions and answers on the research</a></li></ul>
+</article>
+<article><h3>Why 125 kHz key fobs are insecure</h3>
+<p class="writeup-meta"><time datetime="2026-12-14">14 December 2026</time> · Topics: RFID, access control, credential design</p>
+<h4>The question</h4>
+<p>Many blocks of flats, offices and gyms still open their doors with small 125 kHz key fobs or cards.
+Why are they described as easy to copy, and what should replace them?</p>
+<h4>How it works</h4>
+<ul><li>A common chip in these fobs, the EM4100, holds a 64-bit pattern fixed at the factory: a 9-bit header, 40 data bits, parity bits and a stop bit. It has no battery; when a reader&#x27;s field powers it, it simply repeats this pattern.</li><li>The memory is read-only and the chip has no secret: it does not check who is asking and does not encrypt anything.</li><li>The door reader compares the 40-bit number against its list of allowed fobs. The number is the whole credential.</li></ul>
+<h4>Where it breaks</h4>
+<ul><li>Anything that can power the fob and listen to it learns the number, and writable 125 kHz chips exist that can be set to send any number. A reader cannot tell a copy from the original, so the fob is only as private as a number written on its outside would be.</li><li>Moving to 13.56 MHz is not automatically better. MIFARE Classic, one of the most widely used higher-frequency cards, protects its data with a cipher called Crypto-1, which Garcia and colleagues at Radboud University broke in 2008 (ESORICS 2008), recovering the secret keys. NXP, its maker, has recommended moving to higher-security products ever since.</li></ul>
+<h4>What protects you</h4>
+<ul><li>For building owners: replace 125 kHz and MIFARE Classic credentials with cards that prove themselves with modern cryptography (AES), such as MIFARE DESFire EV2 or EV3, which lock makers such as Salto now recommend in line with NXP&#x27;s guidance. Phone-based credentials are another option, and a PIN pad adds a second factor for sensitive doors.</li><li>For anyone holding a 125 kHz fob: treat it like a physical key with its number printed on it. Keep it out of sight, and report a lost fob so that it is removed from the reader&#x27;s list.</li></ul>
+<h4>Sources</h4>
+<ul><li><a href="https://download.mikroe.com/documents/accessories/rfid/125khz/rfid-card-125khz-em4100-datasheet.pdf">EM Microelectronic: EM4100 read-only contactless identification device, datasheet</a></li><li><a href="https://doi.org/10.1007/978-3-540-88313-5_7">Garcia, de Koning Gans, Muijrers, van Rossum, Verdult, Wichers Schreur and Jacobs: Dismantling MIFARE Classic (ESORICS 2008)</a></li><li><a href="https://saltosystems.com/sites/default/files/2024-03/SAL-SAD-NXP-02-24_V4.pdf">Salto Systems: RFID credentials security advisory (2024)</a></li></ul>
+</article>
+</div></section>
 </main>
 <footer class="site-footer">
   <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 6 December 2026.</p>

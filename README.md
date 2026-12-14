@@ -35,6 +35,12 @@ four non-empty sections in order: `## What the level asked`,
 `## What I tried`, `## What worked` and `## What it teaches`. `README.md`
 and `TEMPLATE.md` are ignored.
 
+An explainer (a technology explained from published research rather than a
+solved level) adds `format: explainer` to the front matter and has five
+sections instead: `## The question`, `## How it works`, `## Where it breaks`,
+`## What protects you` and `## Sources`. Its entry is labelled Topics rather
+than Skills. Write-ups are grouped on the page by their `platform` value.
+
 The page stays unpublished until there are 10 valid write-ups. Below that,
 the tool exits with code 3 and writes nothing; `--min` changes the threshold
 for local previews. No passwords: describe how the level was solved without

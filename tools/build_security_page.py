@@ -19,7 +19,14 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADINGS = ("What the level asked", "What I tried", "What worked", "What it teaches")
+# An explainer covers a technology from published sources rather than a solved level.
+FORMATS = {
+    "level": (HEADINGS, "Skills", "four"),
+    "explainer": (("The question", "How it works", "Where it breaks", "What protects you",
+                   "Sources"), "Topics", "five"),
+}
 KEYS = ("title", "platform", "level", "date", "skills")
+OPTIONAL_KEYS = ("format",)
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
@@ -88,8 +95,8 @@ def load_writeup(path: Path) -> dict:
     meta, locations = {}, {}
     for i in range(1, end):
         key, separator, value = lines[i].partition(":")
-        if not separator or key not in KEYS:
-            refuse(path, i + 1, "expected a front-matter key: " + ", ".join(KEYS))
+        if not separator or key not in KEYS + OPTIONAL_KEYS:
+            refuse(path, i + 1, "expected a front-matter key: " + ", ".join(KEYS + OPTIONAL_KEYS))
         if key in meta:
             refuse(path, i + 1, f"duplicate front-matter key {key}")
         if not value.strip():
@@ -98,6 +105,10 @@ def load_writeup(path: Path) -> dict:
     for key in KEYS:
         if key not in meta:
             refuse(path, end + 1, f"missing front-matter key {key}")
+    meta.setdefault("format", "level")
+    if meta["format"] not in FORMATS:
+        refuse(path, locations["format"], "format must be " + " or ".join(FORMATS))
+    headings, _, count = FORMATS[meta["format"]]
     if not re.fullmatch(r"[+-]?[0-9]+", meta["level"]):
         refuse(path, locations["level"], "level must be an integer")
     try:
@@ -126,21 +137,21 @@ def load_writeup(path: Path) -> dict:
         if number not in fenced and line.startswith("## "):
             if heading_line is not None:
                 finish_section()
-            expected = HEADINGS[len(sections)] if len(sections) < len(HEADINGS) else None
+            expected = headings[len(sections)] if len(sections) < len(headings) else None
             if line != f"## {expected}" or expected is None:
                 refuse(path, number, f"expected heading ## {expected}" if expected else
-                       "only the four required level headings are allowed")
+                       f"only the {count} required {meta['format']} headings are allowed")
             heading_line, current = number, []
         elif heading_line is None:
             # Before the first required heading, only blank lines are allowed.
             if line.strip():
-                refuse(path, number, f"expected heading ## {HEADINGS[0]}")
+                refuse(path, number, f"expected heading ## {headings[0]}")
         else:
             current.append((number, line))
     if heading_line is not None:
         finish_section()
-    if len(sections) != len(HEADINGS):
-        refuse(path, len(lines) + 1, f"missing heading ## {HEADINGS[len(sections)]}")
+    if len(sections) != len(headings):
+        refuse(path, len(lines) + 1, f"missing heading ## {headings[len(sections)]}")
     meta["sections"], meta["path"] = sections, path
     return meta
 
@@ -237,7 +248,7 @@ def render(writeups: list[dict], index: str, reference: str) -> str:
     old_title = re.search(r"<title>(.*?)</title>", head).group(1)
     description = re.search(r'<meta name="description" content="(.*?)">', head).group(1)
     head = head.replace(old_title, "Security write-ups · Leo Y. Zhang")
-    head = head.replace(description, "Security wargame and CTF level write-ups.")
+    head = head.replace(description, "Security write-ups: wargame and CTF levels, and explainers.")
     head = head.replace("/vdw.html", "/security.html")
     header = block(index, r'<header class="site-header">.*?</header>')
     header = header.replace('href="#', 'href="index.html#')
@@ -247,8 +258,8 @@ def render(writeups: list[dict], index: str, reference: str) -> str:
         platforms.setdefault(entry["platform"], []).append(entry)
     if writeups:
         latest = max(entry["date"] for entry in writeups)
-        summary = (f"{len(writeups)} write-ups across {len(platforms)} "
-                   f"{'platform' if len(platforms) == 1 else 'platforms'}, latest {display_date(latest)}")
+        summary = (f"{len(writeups)} write-ups in {len(platforms)} "
+                   f"{'section' if len(platforms) == 1 else 'sections'}, latest {display_date(latest)}")
     else:
         summary = ("In progress. Write-ups are added here level by level, starting with "
                    "OverTheWire Bandit and then CyLab Security Academy.")
@@ -267,9 +278,9 @@ def render(writeups: list[dict], index: str, reference: str) -> str:
         for entry in entries:
             body.append('<article><h3>' + html.escape(entry["title"]) + '</h3>')
             body.append(f'<p class="writeup-meta"><time datetime="{entry["date"].isoformat()}">'
-                        f'{display_date(entry["date"])}</time> · Skills: '
+                        f'{display_date(entry["date"])}</time> · {FORMATS[entry["format"]][1]}: '
                         f'{html.escape(entry["skills"])}</p>')
-            for heading, text in zip(HEADINGS, entry["sections"]):
+            for heading, text in zip(FORMATS[entry["format"]][0], entry["sections"]):
                 body.append(f'<h4>{heading}</h4>\n{markdown(text)}')
             body.append('</article>')
         body.append('</div></section>')
