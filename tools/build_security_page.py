@@ -28,6 +28,13 @@ PASSWORD = re.compile(r"password\s*[:=]\s*\S{8,}", re.I)
 PRIVATE_KEY = re.compile(r"-{2,}\s*BEGIN\b[^\r\n]*\bPRIVATE\s+KEY\b", re.I)
 
 
+INTRO = ("Security from both sides: how attacks work, and how well the defences against them "
+         "hold up. The first piece is a registered study of four free prompt-injection detectors: "
+         "two flagged every ordinary email and web page they were shown, and hiding an attack "
+         "inside a short document cut ProtectAI v2's detection from 91% to 39%. "
+         '<a href="https://github.com/Leo-Y-Zhang/PromptInjectionLab">Read the study</a>.')
+
+
 def refuse(path: Path, line: int, message: str) -> None:
     raise ValueError(f"{path}:{line}: {message}")
 
@@ -248,7 +255,7 @@ def render(writeups: list[dict], index: str, reference: str) -> str:
     body = [head, '<body class="security-page">',
             '<a class="skip-link" href="#main">Skip to content</a>', header,
             '<main id="main">', '<div class="page-intro"><h1>Security write-ups</h1>',
-            '<p class="deck"><!-- OWNER: one or two sentences in your own words --></p>',
+            f'<p class="deck">{INTRO}</p>',
             f'<p>{summary}</p></div>']
     ordered = sorted(platforms, key=lambda p: (min(e["date"] for e in platforms[p]), p))
     for number, platform in enumerate(ordered, 1):
