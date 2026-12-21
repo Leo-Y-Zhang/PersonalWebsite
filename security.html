@@ -35,7 +35,7 @@
 <main id="main">
 <div class="page-intro"><h1>Security write-ups</h1>
 <p class="deck">Security from both sides: how attacks work, and how well the defences against them hold up. The first piece is a registered study of four free prompt-injection detectors: two flagged every ordinary email and web page they were shown, and hiding an attack inside a short document cut ProtectAI v2's detection from 91% to 39%. <a href="https://github.com/Leo-Y-Zhang/PromptInjectionLab">Read the study</a>.</p>
-<p>3 write-ups in 1 section, latest 14 December 2026</p></div>
+<p>15 write-ups in 2 sections, latest 21 December 2026</p></div>
 <section class="catalogue-section" aria-labelledby="platform-1"><h2 id="platform-1">Everyday radio security</h2><div class="section-content">
 <article><h3>What a contactless bank card says over the air</h3>
 <p class="writeup-meta"><time datetime="2026-12-14">14 December 2026</time> · Topics: NFC, EMV payments, threat modelling</p>
@@ -87,6 +87,509 @@ Why are they described as easy to copy, and what should replace them?</p>
 <ul><li>For building owners: replace 125 kHz and MIFARE Classic credentials with cards that prove themselves with modern cryptography (AES), such as MIFARE DESFire EV2 or EV3, which lock makers such as Salto now recommend in line with NXP&#x27;s guidance. Phone-based credentials are another option, and a PIN pad adds a second factor for sensitive doors.</li><li>For anyone holding a 125 kHz fob: treat it like a physical key with its number printed on it. Keep it out of sight, and report a lost fob so that it is removed from the reader&#x27;s list.</li></ul>
 <h4>Sources</h4>
 <ul><li><a href="https://download.mikroe.com/documents/accessories/rfid/125khz/rfid-card-125khz-em4100-datasheet.pdf">EM Microelectronic: EM4100 read-only contactless identification device, datasheet</a></li><li><a href="https://doi.org/10.1007/978-3-540-88313-5_7">Garcia, de Koning Gans, Muijrers, van Rossum, Verdult, Wichers Schreur and Jacobs: Dismantling MIFARE Classic (ESORICS 2008)</a></li><li><a href="https://saltosystems.com/sites/default/files/2024-03/SAL-SAD-NXP-02-24_V4.pdf">Salto Systems: RFID credentials security advisory (2024)</a></li></ul>
+</article>
+</div></section>
+<section class="catalogue-section" aria-labelledby="platform-2"><h2 id="platform-2">CyLab Security Academy</h2><div class="section-content">
+<article><h3>endianness-v2: a JPEG stored back to front</h3>
+<p class="writeup-meta"><time datetime="2026-12-17">17 December 2026</time> · Skills: hex dumps, file signatures, byte order, Python</p>
+<h4>What the level asked</h4>
+<p>A Forensics challenge from the picoCTF 2024 set, worth 300 points. The download is one file with no
+extension and a single clue: it was recovered from a 32-bit system that stored its bytes in an unusual
+order. The task is to work out what the file really is, repair it and read the flag from it.</p>
+<h4>What I tried</h4>
+<p><code>file</code> identifies a file mainly by the fixed &quot;magic&quot; bytes at its start, and it did not recognise
+this one:</p>
+<pre><code>$ file challengefile
+challengefile: data</code></pre>
+<p>So I read the first bytes myself:</p>
+<pre><code>$ xxd -l 32 challengefile
+00000000: e0ff d8ff 464a 1000 0100 4649 0100 0001  ....FJ....FI....
+00000010: 0000 0100 4300 dbff 0606 0800 0805 0607  ....C...........</code></pre>
+<p>Two things stood out. The first four bytes, <code>e0 ff d8 ff</code>, are <code>ff d8 ff e0</code> read backwards: <code>ff d8</code>
+is the marker every JPEG starts with, and <code>ff e0</code> begins the JFIF header that often follows it. The
+text column shows <code>FJ</code> and <code>FI</code>, which look like the pieces of <code>JFIF</code>, the name inside that header; a
+search of the file for <code>JFIF</code> itself found nothing.</p>
+<p>My first guess was that each pair of bytes had been swapped, as a 16-bit system would. That gave
+<code>ff e0 ff d8 4a 46 ...</code>: every pair now reads the right way round, but the two pairs in each group of
+four are in the wrong order, <code>file</code> still said <code>data</code> and an image library refused to open it. The
+clue says 32-bit, so the unit to reverse is a 4-byte word.</p>
+<h4>What worked</h4>
+<p>Reversing every 4-byte word puts the bytes back in order. A few lines of Python do it:</p>
+<pre><code>from pathlib import Path
+
+data = Path(&quot;challengefile&quot;).read_bytes()
+# Reverse each 4-byte word; a short final word is handled too.
+fixed = b&quot;&quot;.join(data[i:i + 4][::-1] for i in range(0, len(data), 4))
+Path(&quot;fixed.jpg&quot;).write_bytes(fixed)</code></pre>
+<p>Three checks showed the whole file was repaired:</p>
+<ul><li><code>file fixed.jpg</code> now reports <code>JPEG image data, JFIF standard 1.01</code>, 300 x 150 pixels.</li><li>The next marker, <code>ff db</code> (a quantisation table, at offset 20), had been reversed inside its own group of four as well, so the swap runs through the file.</li><li>The repaired file ends with <code>ff d9</code>, the JPEG end-of-image marker, so nothing is missing or left over.</li></ul>
+<p>Opening <code>fixed.jpg</code> shows the flag as a line of text.</p>
+<h4>What it teaches</h4>
+<p>Endianness is the order in which a computer stores the bytes of a number longer than one byte: x86
+processors put the least significant byte first (little-endian), while JPEG, like the core internet
+protocols, puts the most significant byte first (big-endian). Nothing in this file was lost, only
+reordered, yet one wrong assumption about byte order made a valid image unreadable to <code>file</code> and to an
+image viewer. When a tool says <code>data</code>, read the first 16 bytes yourself and compare them with the
+signature the format should start with.</p>
+</article>
+<article><h3>Transformation: two letters in every character</h3>
+<p class="writeup-meta"><time datetime="2026-12-17">17 December 2026</time> · Skills: Unicode, UTF-8 and UTF-16, reading code, Python</p>
+<h4>What the level asked</h4>
+<p>A Reverse Engineering challenge from the picoCTF 2021 set, worth 20 points. It gives a file called
+<code>enc</code> and the one line of Python that produced it from the flag:</p>
+<pre><code>&#x27;&#x27;.join([chr((ord(flag[i]) &lt;&lt; 8) + ord(flag[i + 1])) for i in range(0, len(flag), 2)])</code></pre>
+<p>The task is to undo it.</p>
+<h4>What I tried</h4>
+<p><code>file</code> called it UTF-8 text, and printing it gave 19 characters that look like Chinese, starting
+<code>灩捯䍔䙻</code>.</p>
+<p>My first wrong turn was to treat the file&#x27;s bytes as the puzzle. <code>xxd</code> shows three bytes per character
+(<code>e7 81 a9</code> for the first one) and 57 bytes in all, and decoding those bytes as UTF-16 fails at once
+because 57 is odd. The bytes on disk are only UTF-8&#x27;s way of storing each character; the information
+is in the characters&#x27; numbers, their Unicode code points.</p>
+<p>So I read the encoder instead. <code>ord(flag[i]) &lt;&lt; 8</code> shifts the first character&#x27;s code up by 8 bits,
+and adding <code>ord(flag[i + 1])</code> puts the second character in the low 8 bits. Each output character is
+two flag characters packed into one 16-bit number. The first one, <code>灩</code>, is U+7069: <code>0x70</code> is <code>p</code> and
+<code>0x69</code> is <code>i</code>.</p>
+<h4>What worked</h4>
+<p>Splitting every code point back into its high and low byte undoes the packing:</p>
+<pre><code>enc = open(&quot;enc&quot;, encoding=&quot;utf-8&quot;).read()
+flag = &quot;&quot;.join(chr(ord(c) &gt;&gt; 8) + chr(ord(c) &amp; 0xFF) for c in enc)
+print(flag)</code></pre>
+<p>That printed a 38-character flag starting <code>picoCTF{</code>. The packing is also exactly how UTF-16
+big-endian stores a character (high byte first, then low byte), so <code>enc.encode(&quot;utf-16-be&quot;)</code> gives
+the same bytes in one call. That shortcut is safe here only because every value is below <code>0x8000</code>:
+two ASCII characters can never produce a code point between <code>0xD800</code> and <code>0xDFFF</code>, the range UTF-16
+reserves for surrogate pairs.</p>
+<p>To check the result, I ran the challenge&#x27;s own one-liner on my flag; it rebuilt the file character
+for character.</p>
+<h4>What it teaches</h4>
+<p>A character is a number, and an encoding is an agreed way of writing that number as bytes: UTF-8
+stored each of these characters in three bytes, UTF-16 in two. An encoding has no key, so anyone who
+knows the method, or can read it as here, can reverse it. Kerckhoffs&#x27;s principle says a system should
+stay secure even when everything about it except the key is public; this one had no key at all.</p>
+</article>
+<article><h3>Mini RSA: a cube only just bigger than N</h3>
+<p class="writeup-meta"><time datetime="2026-12-17">17 December 2026</time> · Skills: RSA, modular arithmetic, integer roots, Python</p>
+<h4>What the level asked</h4>
+<p>A Cryptography challenge from the picoCTF 2021 set, worth 70 points. The file holds an RSA public key,
+a 1,006-digit modulus <code>N</code> with exponent <code>e = 3</code>, and one ciphertext <code>c</code>. The clue: the message was
+padded so that M³ is only just larger than <code>N</code>.</p>
+<h4>What I tried</h4>
+<p>RSA encryption computes c = M³ mod N here. If M³ were smaller than <code>N</code>, the reduction would do
+nothing and <code>c</code> would simply be M³, so an ordinary cube root would recover the message without any
+key. That was my first test, and the cube root of <code>c</code> was not a whole number: as the clue says, M³
+had gone past <code>N</code> and wrapped round. So M³ = c + kN for some whole number k, and &quot;only just larger&quot;
+means k should be small enough to try one value at a time.</p>
+<p>My first loop took the root with <code>(c + k * N) ** (1 / 3)</code> and crashed straight away:</p>
+<pre><code>OverflowError: int too large to convert to float</code></pre>
+<p>A Python float stops at about 1.8 × 10^308, and these numbers have over a thousand digits. Even a big
+enough float would keep only 53 bits of precision, so it could never confirm an exact cube. The root
+had to be computed in whole numbers.</p>
+<h4>What worked</h4>
+<p>An integer cube root by binary search, then a loop over k:</p>
+<pre><code>import re
+
+text = open(&quot;ciphertext&quot;).read()
+N = int(re.search(r&quot;N: (\d+)&quot;, text).group(1))
+c = int(re.search(r&quot;\(c\): (\d+)&quot;, text).group(1))
+
+def icbrt(x):
+    &quot;&quot;&quot;Largest whole number r with r ** 3 &lt;= x.&quot;&quot;&quot;
+    lo, hi = 0, 1 &lt;&lt; (x.bit_length() // 3 + 2)
+    while lo &lt; hi:
+        mid = (lo + hi + 1) // 2
+        if mid ** 3 &lt;= x:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+for k in range(100_000):
+    m = icbrt(c + k * N)
+    if m ** 3 == c + k * N:
+        break
+print(k, m.to_bytes((m.bit_length() + 7) // 8, &quot;big&quot;))</code></pre>
+<p>It stopped at k = 3,533 after about 16 seconds. The message is 140 bytes: 104 spaces of padding,
+then the 36-character flag. As a final check, <code>pow(m, 3, N) == c</code> is true, so this really is the
+plaintext and not a coincidence.</p>
+<h4>What it teaches</h4>
+<p>RSA without proper padding is plain exponentiation, and with a small exponent the message sat only
+3,533 wrap-rounds away from an ordinary cube root. Padding with known bytes, like these spaces,
+changed the size of M but added no secrecy. Real RSA encryption uses randomised padding (OAEP), which
+makes the padded message nearly as large as <code>N</code>, so M³ wraps round <code>N</code> so many times that searching
+for k is hopeless.</p>
+</article>
+<article><h3>Commitment Issues: a deleted secret is still in git</h3>
+<p class="writeup-meta"><time datetime="2026-12-17">17 December 2026</time> · Skills: git history, secrets in version control, handling untrusted files</p>
+<h4>What the level asked</h4>
+<p>A General Skills challenge from the picoCTF 2024 set. The download is a zip holding a small project,
+and the description says the flag was written down by accident and then deleted. The task is to get
+it back.</p>
+<h4>What I tried</h4>
+<p>The zip unpacks to a folder called <code>drop-in</code> with one file, <code>message.txt</code>, which now reads
+<code>TOP SECRET</code>. The current files hold no flag, but the folder also contains a hidden <code>.git</code> directory,
+so the project&#x27;s history came with it.</p>
+<p>Before running git inside a folder I had downloaded, I read its <code>.git/config</code>, because a hostile
+repository can set options that make git run programs. This one held only the four default settings,
+and its hooks folder held only the inactive <code>.sample</code> files. <code>git status</code> showed a clean working tree:
+the deletion had been committed, so the flag had to be in an earlier commit.</p>
+<h4>What worked</h4>
+<p>Git keeps every commit, so I listed them:</p>
+<pre><code>$ git log --oneline
+ef0b7cc remove sensitive info
+ea859bf create flag</code></pre>
+<p>The newest commit&#x27;s diff shows exactly what was removed (I have left the flag itself out):</p>
+<pre><code>$ git show ef0b7cc
+diff --git a/message.txt b/message.txt
+index fca28bb..d552d1e 100644
+--- a/message.txt
++++ b/message.txt
+@@ -1 +1 @@
+-picoCTF{...}
++TOP SECRET</code></pre>
+<p><code>git show ea859bf:message.txt</code> prints the file as it was in the first commit, flag included. In a
+real project with thousands of commits, the search option <code>-S</code> finds the same thing without reading
+every diff: <code>git log -S picoCTF --oneline</code> lists just the two commits that added or removed that text.</p>
+<h4>What it teaches</h4>
+<p>A commit records a snapshot of the project, so deleting something in a new commit leaves every earlier
+snapshot intact, in every clone. Once a secret has been committed and shared, rewriting history (with
+<code>git filter-repo</code>, say) cannot recall the copies other people already have; the only real fix is to
+revoke the secret and issue a new one. Scanning for secrets before each push, and scanning the whole
+history rather than only the latest change, catches the mistake while it is still cheap.</p>
+</article>
+<article><h3>CanYouSee: a flag in a photo&#x27;s metadata</h3>
+<p class="writeup-meta"><time datetime="2026-12-17">17 December 2026</time> · Skills: JPEG structure, XMP metadata, Base64, OSINT</p>
+<h4>What the level asked</h4>
+<p>A Forensics challenge from the picoCTF 2024 set, described only as a game of hide and seek. The
+challenge file is a photo, <code>ukn_reality.jpg</code>, and the flag is somewhere in it.</p>
+<h4>What I tried</h4>
+<p><code>file</code> reported an ordinary JPEG, 4308 by 2875 pixels, and a search of the raw bytes for <code>picoCTF</code>
+found nothing, so the flag was not stored as plain text. If it was hidden rather than drawn in the
+picture, the likeliest place was the part of the file no image viewer shows: the segments before the
+image data.</p>
+<p>A JPEG is a chain of segments, each one <code>ff</code>, a marker byte and a 2-byte length, and the compressed
+image only starts at the marker <code>ff da</code>. I walked the chain with a short script (below) instead of
+trusting a viewer to show everything. The first lines of its output:</p>
+<pre><code>2 ff e0 16 JFIF
+20 ff e1 2871 http://ns.adobe.com/xap/1.0/
+2893 ff db 67</code></pre>
+<p>The second segment, 2,871 bytes long, is an XMP packet: metadata stored as plain XML. Its toolkit tag
+says it was written by <code>Image::ExifTool 11.88</code>, and it holds a single property:</p>
+<pre><code>&lt;cc:attributionURL rdf:resource=&#x27;...&#x27;/&gt;</code></pre>
+<p><code>attributionURL</code> is the Creative Commons field for the web address people should link to when they
+credit a work. This value was no web address: 48 characters, all from the Base64 alphabet, ending in
+<code>==</code> padding. (I have left the value out, because it decodes straight to the flag.)</p>
+<h4>What worked</h4>
+<p>Decoding that value as Base64. The whole script, from the segment walk to the decode:</p>
+<pre><code>import base64
+import re
+
+data = open(&quot;ukn_reality.jpg&quot;, &quot;rb&quot;).read()
+
+# Each segment: ff, a marker byte, a 2-byte big-endian length.
+pos = 2                        # skip ff d8, start of image
+while data[pos + 1] != 0xDA:   # ff da: image data follows
+    marker = data[pos + 1]
+    length = int.from_bytes(data[pos + 2:pos + 4], &quot;big&quot;)
+    name = data[pos + 4:pos + 34].split(b&quot;\0&quot;)[0]   # APPn label
+    if not 0xE0 &lt;= marker &lt;= 0xEF:
+        name = b&quot;&quot;
+    print(pos, f&quot;ff {marker:02x}&quot;, length, name.decode())
+    pos += 2 + length
+
+xmp = re.search(rb&quot;&lt;x:xmpmeta.*?&lt;/x:xmpmeta&gt;&quot;, data, re.S)
+xml = xmp.group().decode()
+found = re.search(r&quot;attributionURL rdf:resource=&#x27;([^&#x27;]*)&#x27;&quot;, xml)
+print(base64.b64decode(found.group(1)).decode())</code></pre>
+<p>The value decodes to 34 bytes: the flag and then a newline. The trailing newline suggests it was made
+by piping <code>echo</code> into <code>base64</code>, since <code>echo</code> adds one.</p>
+<h4>What it teaches</h4>
+<p>Files carry metadata their viewers never show: EXIF and XMP fields can hold a camera&#x27;s serial number,
+the editing software, the author&#x27;s name and the GPS position where a photo was taken. Investigators
+rely on it in OSINT work, and the same fields leak details about anyone who shares an original file,
+so strip metadata before publishing images. Base64 kept the flag out of a plain-text search, but
+anyone who recognises its alphabet and <code>=</code> padding can read it.</p>
+</article>
+<article><h3>Verify: one real file among 301</h3>
+<p class="writeup-meta"><time datetime="2026-12-17">17 December 2026</time> · Skills: SHA-256 checksums, OpenSSL, file headers</p>
+<h4>What the level asked</h4>
+<p>A Forensics challenge from the picoCTF 2024 set. The folder holds 301 files with random eight-character
+names, a <code>checksum.txt</code> with one SHA-256 hash, and <code>decrypt.sh</code>, which decrypts a file you name and
+otherwise reports &quot;This flag is fake! Keep looking!&quot;. The task is to find the one real file.</p>
+<h4>What I tried</h4>
+<p>Nothing on the surface tells the files apart: the names are random and every file is exactly 64 bytes.</p>
+<p>Before running anything I read <code>decrypt.sh</code>. It is a single OpenSSL command: AES-256 in CBC mode,
+with the key derived from a fixed passphrase by PBKDF2 over 100,000 rounds. My first idea was to run
+that command on every file and keep whichever one worked. It did find the answer, with the other 300
+all failing on <code>bad magic number</code>, but it was the wrong method: it meant running a tool over 300
+files I had no reason to trust, and paying for 100,000 rounds of key derivation each time, when the
+challenge had already handed me a way to check.</p>
+<h4>What worked</h4>
+<p>A SHA-256 hash is a fingerprint of a file&#x27;s exact bytes, so the right file is the one whose hash
+matches the one in <code>checksum.txt</code>:</p>
+<pre><code>$ sha256sum files/* | grep -f checksum.txt</code></pre>
+<p>Exactly one line came back, naming the real file. Running the command from <code>decrypt.sh</code> on it
+printed the flag.</p>
+<p>The decoys&#x27; error also explained itself. When OpenSSL encrypts with a salt, the output starts with
+the 8 bytes <code>Salted__</code> and then the salt:</p>
+<pre><code>$ xxd -l 16 files/&lt;the real file&gt;
+00000000: 5361 6c74 6564 5f5f ab6d cd75 49d1 7f95  Salted__.m.uI...</code></pre>
+<p>Only the real file starts that way. The other 300 are random bytes with no header at all, so OpenSSL
+rejected them before trying to decrypt anything.</p>
+<h4>What it teaches</h4>
+<p>SHA-256 turns any file into a 256-bit fingerprint: changing a single bit gives a completely different
+hash, and nobody can feasibly build a second file with the same one. Checking a download against a
+published hash proves it is the exact file the publisher meant, provided the hash comes from somewhere
+an attacker cannot also change. A hash stored beside the download only catches corruption, which is
+why software releases are also signed.</p>
+</article>
+<article><h3>Secret of the Polyglot: one file, two formats</h3>
+<p class="writeup-meta"><time datetime="2026-12-17">17 December 2026</time> · Skills: file signatures, PNG chunks, PDF structure, polyglot files</p>
+<h4>What the level asked</h4>
+<p>A Forensics challenge from the picoCTF 2024 set. A network operations team has caught a suspicious
+file, <code>flag2of2-final.pdf</code>, and its tools disagree about what type of file it is. The task is to pull
+out everything it contains.</p>
+<h4>What I tried</h4>
+<p>Opened as a PDF, it shows one page with a single short line: the end of a flag, finishing with <code>}</code>
+but with no <code>picoCTF{</code> at the start. The name, &quot;flag 2 of 2&quot;, agrees that this is only part of it, so
+the first part had to be somewhere else in the same file.</p>
+<p><code>file</code> ignores the extension and reads the first bytes instead, and it disagreed with the name:</p>
+<pre><code>$ file flag2of2-final.pdf
+flag2of2-final.pdf: PNG image data, 50 x 50, 8-bit/color RGBA, non-interlaced</code></pre>
+<h4>What worked</h4>
+<p>A PNG is an 8-byte signature followed by chunks, each with a length, a type and a checksum, and the
+image ends at the <code>IEND</code> chunk. Walking the chunks with a short Python loop showed how the file is
+built:</p>
+<ul><li>Bytes 0 to 913: a complete PNG, with the chunks <code>IHDR</code>, <code>iCCP</code>, <code>pHYs</code>, <code>tIME</code>, <code>tEXt</code> (a &quot;Created with GIMP&quot;</li></ul>
+<p>comment), <code>IDAT</code> and <code>IEND</code>.</p>
+<ul><li>Bytes 914 to the end: a complete PDF, starting <code>%PDF-1.4</code> and closing with <code>%%EOF</code>.</li></ul>
+<p>Each reader sees only its own format. An image viewer checks the signature at byte 0 and stops at
+<code>IEND</code>, never reading what follows. Most PDF readers accept the <code>%PDF-</code> header anywhere in the first
+1,024 bytes, a leniency Adobe documented, and byte 914 falls inside that window. Saving a copy under a
+<code>.png</code> name and opening it showed the first half of the flag drawn in the 50 by 50 image; joined to
+the line from the PDF, it made the whole flag.</p>
+<h4>What it teaches</h4>
+<p>A tool that decides a file&#x27;s type from one place, the extension or the first few bytes, can be fooled
+by a file that is valid in two formats at once. Attackers use polyglots to slip content past upload
+filters and mail scanners that check only one reading of a file, so a careful defender either parses
+the file in every format a reader might accept, or rebuilds it (re-encoding an uploaded image, for
+example) so that nothing extra survives.</p>
+</article>
+<article><h3>interencdec: three layers and no key</h3>
+<p class="writeup-meta"><time datetime="2026-12-17">17 December 2026</time> · Skills: Base64, Caesar shift, known plaintext, Python</p>
+<h4>What the level asked</h4>
+<p>A Cryptography challenge from the picoCTF 2024 set. The file <code>enc_flag</code> holds one line of text, and the
+task is to find its real meaning.</p>
+<h4>What I tried</h4>
+<p>The line used only letters, digits, <code>+</code> and <code>/</code> and ended in <code>==</code>, the marks of Base64, so I decoded
+it. The result was not the flag but <code>b&#x27;...&#x27;</code> followed by a newline: the printed form of a Python bytes
+object, quotes included. Someone had Base64-encoded the output of <code>print()</code> instead of the bytes
+themselves, so the next layer was inside the quotes.</p>
+<p>Decoding that inner part gave <code>wpjvJAM{</code> and 26 more characters ending in <code>}</code>: the shape of a flag,
+with the wrong letters.</p>
+<h4>What worked</h4>
+<p>Every flag starts <code>picoCTF{</code>, so the first eight characters are known plaintext. <code>w</code> is 7 letters
+after <code>p</code>, and the same gap of 7 holds for all seven letters of <code>picoCTF</code> (<code>i</code> to <code>p</code>, <code>c</code> to <code>j</code>,
+through to <code>F</code> and <code>M</code>), which is the signature of a Caesar shift. Shifting every letter back 7 places,
+and leaving digits and symbols alone, gave the flag:</p>
+<pre><code>import base64
+
+line = open(&quot;enc_flag&quot;).read()
+inner = base64.b64decode(line).decode()[2:-2]   # drop b&#x27; and &#x27;\n
+text = base64.b64decode(inner).decode()
+
+def unshift(ch, k=7):
+    if not ch.isalpha():
+        return ch
+    base = ord(&quot;a&quot;) if ch.islower() else ord(&quot;A&quot;)
+    return chr((ord(ch) - base - k) % 26 + base)
+
+print(&quot;&quot;.join(unshift(ch) for ch in text))</code></pre>
+<h4>What it teaches</h4>
+<p>Base64 has no key at all, and a Caesar shift has only 25 useful keys, so a single known word of
+plaintext was enough to undo both. Stacking weak layers adds steps for the reader but no security:
+strength comes from one sound cipher with a secret key.</p>
+</article>
+<article><h3>vault-door-3: a shuffle that undoes itself</h3>
+<p class="writeup-meta"><time datetime="2026-12-21">21 December 2026</time> · Skills: Java, reading code, permutations, Python</p>
+<h4>What the level asked</h4>
+<p>A Reverse Engineering challenge from the picoCTF 2019 set, worth 200 points. It gives the Java source
+of a &quot;vault door&quot;, <code>VaultDoor3.java</code>, with the hint that this vault uses for-loops and byte arrays.
+The program asks for a password and prints <code>Access granted.</code> only if <code>checkPassword</code> accepts it, so
+the task is to find the one password that passes.</p>
+<h4>What I tried</h4>
+<p><code>main</code> strips <code>picoCTF{</code> and the closing brace, then hands the 32 characters in between to
+<code>checkPassword</code>. That method never compares the password directly: it copies the characters into a
+32-character buffer in a shuffled order, then compares the buffer with a fixed 32-character string.</p>
+<p>So the fixed string is the password after shuffling, not the password itself. Running the same
+shuffle on the fixed string confirmed it: the result is different, so typing the fixed string in would
+be denied. What I needed was the exact order the four loops use:</p>
+<pre><code>for (i=0; i&lt;8; i++) {
+    buffer[i] = password.charAt(i);
+}
+for (; i&lt;16; i++) {
+    buffer[i] = password.charAt(23-i);
+}
+for (; i&lt;32; i+=2) {
+    buffer[i] = password.charAt(46-i);
+}
+for (i=31; i&gt;=17; i-=2) {
+    buffer[i] = password.charAt(i);
+}</code></pre>
+<p>The second and third loops have no starting value, so each carries on from where the one before left
+<code>i</code>: 8, then 16. Written out position by position:</p>
+<ul><li>Positions 0 to 7 are copied straight across.</li><li>Positions 8 to 15 are filled in reverse: position 8 takes character 15, and position 15 takes character 8.</li><li>The even positions from 16 to 30 are filled in reverse as well: position 16 takes character 30.</li><li>The odd positions from 17 to 31 are copied straight across.</li></ul>
+<h4>What worked</h4>
+<p>Every rule either leaves a position alone or swaps two positions (8 with 15, 9 with 14, 16 with 30,
+18 with 28, and so on), so doing the shuffle twice puts every character back. Undoing it means running
+the same shuffle again on the fixed string:</p>
+<pre><code>import re
+source = open(&quot;VaultDoor3.java&quot;).read()
+target = re.search(r&#x27;s\.equals\(&quot;(\w+)&quot;\)&#x27;, source).group(1)
+
+def shuffle(pw):
+    buf = [&quot;&quot;] * 32
+    for i in range(0, 8):
+        buf[i] = pw[i]
+    for i in range(8, 16):
+        buf[i] = pw[23 - i]
+    for i in range(16, 32, 2):
+        buf[i] = pw[46 - i]
+    for i in range(31, 16, -2):
+        buf[i] = pw[i]
+    return &quot;&quot;.join(buf)
+
+answer = shuffle(target)
+assert shuffle(answer) == target   # the comparison checkPassword makes
+print(&quot;picoCTF{&quot; + answer + &quot;}&quot;)</code></pre>
+<p>Two checks showed the method is right and not just lucky:</p>
+<ul><li>Shuffling a random 32-character string twice returned the original string, so the shuffle is its own inverse.</li><li>Another copy of this challenge uses a different fixed string; the same code turned it into the flag another solver had published for that copy.</li></ul>
+<h4>What it teaches</h4>
+<p>Moving characters around hides nothing: a shuffle keeps every character of the secret and only
+changes their order, so anyone who can read the code can reverse it. The deeper flaw is checking a
+password against a value stored in the program at all. Real systems store a salted hash from a
+deliberately slow function such as bcrypt or Argon2, which cannot be turned back into the password.
+When reversing code by hand, write down where each position goes before writing the inverse; here that
+showed the shuffle undid itself.</p>
+</article>
+<article><h3>weirdSnake: reading Python bytecode by hand</h3>
+<p class="writeup-meta"><time datetime="2026-12-21">21 December 2026</time> · Skills: Python bytecode, the dis module, XOR, Python</p>
+<h4>What the level asked</h4>
+<p>A Reverse Engineering challenge from the picoCTF 2024 set, worth 300 points. The download, <code>snake</code>,
+is not a program but a text listing of Python bytecode, the instructions the Python interpreter runs,
+as printed by the <code>dis</code> module. A secret phrase is hidden in it, and the task is to work out what the
+program computes.</p>
+<h4>What I tried</h4>
+<p>A listing like this cannot be run: it is a printout, and Python has no tool that turns <code>dis</code> output
+back into a program. So I read it instruction by instruction. The interpreter is a stack machine:
+<code>LOAD_CONST</code> and <code>LOAD_NAME</code> push values, and an instruction such as <code>BINARY_ADD</code> takes the top two
+values off the stack and pushes the result.</p>
+<p>The first 40 <code>LOAD_CONST</code> instructions push small numbers, and <code>BUILD_LIST 40</code> gathers them into a
+list called <code>input_list</code>. Lines 2 to 6 build a string called <code>key_str</code>, starting from <code>&#x27;J&#x27;</code>:</p>
+<pre><code>  3          88 LOAD_CONST              31 (&#x27;_&#x27;)
+             90 LOAD_NAME                1 (key_str)
+             92 BINARY_ADD
+             94 STORE_NAME               1 (key_str)</code></pre>
+<p>Reading every line as adding a letter to the end gives <code>J_o3t</code>. I tried that key, and the output did
+not begin with <code>picoCTF{</code>. The order on the stack matters: on line 3 the <code>&#x27;_&#x27;</code> is pushed before
+<code>key_str</code>, so the result is <code>&#x27;_&#x27; + key_str</code>, and line 6 likewise puts <code>&#x27;t&#x27;</code> in front. Read that way,
+the key is <code>t_Jo3</code>.</p>
+<p>The rest of the listing is short:</p>
+<ul><li>Line 9 turns <code>key_str</code> into a list of character codes with <code>ord</code>.</li><li>Lines 11 and 12 extend that list with itself until it is at least as long as <code>input_list</code>, so the 5-character key repeats.</li><li>Line 15 pairs the two lists with <code>zip</code> and combines each pair with <code>BINARY_XOR</code>.</li><li>Line 18 turns the numbers back into text with <code>&#x27;&#x27;.join(map(chr, result))</code>, stores it in <code>result_text</code>, and never prints it.</li></ul>
+<h4>What worked</h4>
+<p>Rebuilding the program in Python, with the missing print added:</p>
+<pre><code>import re
+listing = open(&quot;snake&quot;).read()
+consts = listing.split(&quot;BUILD_LIST&quot;)[0]
+numbers = [int(n) for n in re.findall(r&quot;LOAD_CONST\s+\d+ \((\d+)\)&quot;, consts)]
+key_list = [ord(c) for c in &quot;t_Jo3&quot;]
+while len(key_list) &lt; len(numbers):
+    key_list.extend(key_list)
+print(&quot;&quot;.join(chr(n ^ k) for n, k in zip(numbers, key_list)))</code></pre>
+<p>The output starts with <code>picoCTF{</code>, ends with <code>}</code>, and matches the answer a second solver published.
+The listing also dates itself: <code>BINARY_ADD</code>, <code>CALL_FUNCTION</code> and <code>LOAD_METHOD</code> belong to Python 3.7
+to 3.10, and Python 3.11 replaced <code>BINARY_ADD</code> with <code>BINARY_OP</code>, so a newer interpreter would print a
+different listing for the same code.</p>
+<h4>What it teaches</h4>
+<p>XOR with a short repeating key is not encryption when the key travels with the data: anyone holding
+the program holds both halves. Bytecode also hides less than it seems, because <code>dis</code> output keeps every
+constant, name and operation, and it reads almost like source code once you follow the stack. The one
+trap is operand order, which the stack makes explicit: the value pushed first is the left-hand side.</p>
+</article>
+<article><h3>Custom encryption: a key exchange that protects nothing</h3>
+<p class="writeup-meta"><time datetime="2026-12-21">21 December 2026</time> · Skills: Diffie-Hellman, modular arithmetic, XOR, Python</p>
+<h4>What the level asked</h4>
+<p>A Cryptography challenge from the picoCTF 2024 set, worth 100 points. It gives the encryption script,
+<code>custom_encryption.py</code>, and its output, <code>enc_flag</code>: two numbers, <code>a</code> and <code>b</code>, and a list of 34 large
+integers. The task is to write the decryption. The copy I worked on printed <code>a = 94</code> and <code>b = 29</code>.</p>
+<h4>What I tried</h4>
+<p>The script encrypts in two layers:</p>
+<ul><li><code>dynamic_xor_encrypt</code> reverses the message and XORs it with the word <code>trudeau</code>, repeated.</li><li><code>encrypt</code> multiplies each resulting character code by <code>key * 311</code>, where <code>key</code> comes from a Diffie-Hellman exchange with <code>p = 97</code> and <code>g = 31</code>.</li></ul>
+<p>Dividing the first number, 260307, by 311 alone gives 837. That is U+0345, a combining accent mark
+rather than a letter, so the key factor had to come off as well.</p>
+<h4>What worked</h4>
+<p>Diffie-Hellman lets two parties agree on a key in public: each keeps a secret exponent and publishes
+<code>g</code> raised to it, modulo <code>p</code>. Here both secret exponents are printed in the output, so the shared key
+is one line of arithmetic, and it comes to 93 for this copy. Then the layers come off in reverse order:</p>
+<pre><code>import ast, re
+text = open(&quot;enc_flag&quot;).read()
+a = int(re.search(r&quot;a = (\d+)&quot;, text).group(1))
+b = int(re.search(r&quot;b = (\d+)&quot;, text).group(1))
+body = text.split(&quot;cipher is: &quot;)[1]
+cipher = ast.literal_eval(body)
+p, g = 97, 31
+shared = pow(pow(g, b, p), a, p)
+assert shared == pow(pow(g, a, p), b, p)   # both sides agree
+semi = &quot;&quot;.join(chr(n // (shared * 311)) for n in cipher)
+key = &quot;trudeau&quot;
+rev = &quot;&quot;.join(chr(ord(c) ^ ord(key[i % len(key)])) for i, c in enumerate(semi))
+print(rev[::-1])</code></pre>
+<p>The output is the flag in the <code>picoCTF{...}</code> format. A second copy of the challenge, with a different
+<code>a</code> and <code>b</code>, decrypted the same way. Two more details stood out:</p>
+<ul><li>The exchange would not have mattered even without <code>a</code> and <code>b</code>. Every number in the list is a multiple of <code>shared * 311</code>, so the greatest common divisor of the list, 28923 = 93 x 311, gives the key straight away.</li><li>Three of the 34 numbers are 0. Those are the places where the reversed message has the same letter as <code>trudeau</code>, since anything XORed with itself is 0.</li></ul>
+<h4>What it teaches</h4>
+<p>A key exchange only helps if the secrets stay secret and the numbers are large. Here both exponents
+are printed, and with <code>p = 97</code> there are only 96 possible keys to try anyway; real Diffie-Hellman uses
+primes of 2048 bits or more, or elliptic curves. Stacking a reversal, an XOR and a multiplication adds
+steps but no strength, because each layer can be undone on its own. Use a standard, vetted cipher
+rather than inventing one.</p>
+</article>
+<article><h3>AES-ABC: a chaining mode that subtraction undoes</h3>
+<p class="writeup-meta"><time datetime="2026-12-21">21 December 2026</time> · Skills: AES, block cipher modes, ECB, PPM images, Python</p>
+<h4>What the level asked</h4>
+<p>A Cryptography challenge from the picoCTF 2019 set, worth 400 points. The author, knowing that AES in
+ECB mode is weak, wrote their own chaining mode, &quot;Addition Block Chaining&quot;, and encrypted an image
+with it. The download is the script, <code>aes-abc.py</code>, and the encrypted image, <code>body.enc.ppm</code>. The key is
+not given.</p>
+<h4>What I tried</h4>
+<p>A PPM image is a short text header followed by raw pixel bytes. The script keeps the header (<code>P6</code>,
+1895 x 820 pixels, 255 levels) and encrypts only the pixel bytes, so the file still opens as an image:
+pure noise.</p>
+<p>ECB (electronic codebook) encrypts each 16-byte block on its own, so identical blocks of pixels give
+identical blocks of ciphertext and the outline of a picture survives encryption. The script does use
+ECB, then adds a second step: starting from a random IV, each ciphertext block is added, as a 128-bit
+number, to the stored block before it. In the file as given, all 291,357 blocks after the IV are
+different, so the image shows nothing. Without the key, AES itself cannot be undone, so I looked at the
+chaining step instead.</p>
+<h4>What worked</h4>
+<p>The chaining uses no secret. The IV is written to the file as the first block, and each stored block
+is the previous stored block plus the ECB block, modulo 2^128. Subtracting each stored block&#x27;s
+predecessor gives the plain ECB ciphertext back:</p>
+<pre><code>data = open(&quot;body.enc.ppm&quot;, &quot;rb&quot;).read()
+p6, size, depth, body = data.split(b&quot;\n&quot;, 3)
+blocks = [int.from_bytes(body[i:i + 16], &quot;big&quot;) for i in range(0, len(body), 16)]
+ecb = [(blocks[i] - blocks[i - 1]) % 2**128 for i in range(1, len(blocks))]
+pixels = b&quot;&quot;.join(n.to_bytes(16, &quot;big&quot;) for n in ecb)
+open(&quot;ecb.ppm&quot;, &quot;wb&quot;).write(b&quot;\n&quot;.join([p6, size, depth, pixels]))</code></pre>
+<p>Opening <code>ecb.ppm</code> shows the flag as a line of text over a repeating striped background. The numbers
+explain why: after the subtraction only 427 different blocks remain, and a single block, the
+background, makes up 97.6% of the image.</p>
+<h4>What it teaches</h4>
+<p>A mode of operation exists to hide patterns, and it only does so if the chaining cannot be stripped
+off without the key. Addition with a stored IV can be reversed by anyone, so AES-ABC is ECB with an
+extra step. CBC, by contrast, XORs each plaintext block with the previous ciphertext block before
+encrypting it, so the chaining happens inside the encryption, and GCM, the usual choice today, also
+detects tampering. ECB is never the right mode for more than one block of data.</p>
 </article>
 </div></section>
 </main>
