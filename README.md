@@ -7,12 +7,12 @@ no tracking. The strip on the front page is the real lower-bound certificate
 for OEIS A217058 a(12) = 57 — the cells are the published colouring, not
 decoration.
 
-The one page not written by hand is `vdw.html`: `tools/build_vdw_page.py`
-generates it from an OEIS snapshot and the b-files in a MathRecords checkout,
-and refuses to write it if the two disagree. `tools/verify_certificate.py`
-re-derives the front-page certificate from `index.html` itself. CI runs the
-verifier and the tests on every push; locally they need Python and nothing
-else:
+Two pages are not written by hand. `security.html` is described below.
+`tools/build_vdw_page.py` generates `vdw.html` from an OEIS snapshot and the
+b-files in a MathRecords checkout, and refuses to write it if the two disagree.
+`tools/verify_certificate.py` re-derives the front-page certificate from
+`index.html` itself. CI runs the verifier and the tests on every push; locally
+they need Python and nothing else:
 
 ```sh
 python tools/verify_certificate.py

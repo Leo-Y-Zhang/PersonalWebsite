@@ -30,14 +30,14 @@
 <header class="site-header">
   <a class="identity" href="./"><img class="mark" src="favicon.svg" width="40" height="40" alt=""><span>Leo Y. Zhang</span></a>
   <nav aria-label="Main navigation">
-    <a href="index.html#work">Work</a> <a href="index.html#mathematics">Mathematics</a> <a href="index.html#try-it">Try it</a> <a href="index.html#index">Index</a> <a href="security.html">Security</a> <a href="index.html#about">About</a> <a href="index.html#contact">Contact</a> <a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a>
+    <a href="index.html#work">Work</a> <a href="index.html#mathematics">Mathematics</a> <a href="index.html#try-it">Try it</a> <a href="index.html#index">Index</a> <a href="security.html">Security</a> <a href="index.html#competitions">Competitions</a> <a href="index.html#about">About</a> <a href="index.html#contact">Contact</a> <a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a>
   </nav>
 </header>
 <main id="main">
 <div class="page-intro"><h1>Project notes</h1><p class="deck">The projects and the evidence behind their results.</p></div>
 
 <section class="catalogue-section" id="glance" aria-labelledby="glance-h"><h2 id="glance-h">At a glance</h2><div class="section-content">
-  <p>There are <strong>38 public repositories</strong>, not counting forks, and <strong>174 accepted OEIS terms across 21 sequences</strong>. Both figures were re-derived on 14 December 2026. The <a href="index.html#mathematics">mathematics is on the home page</a>, with the certificate.</p>
+  <p>There are <strong>38 public repositories</strong>, not counting forks, and <strong>174 accepted OEIS terms across 21 sequences</strong>. Both figures were re-derived on 21 December 2026. The <a href="index.html#mathematics">mathematics is on the home page</a>, with the certificate.</p>
 </div></section>
 
 <section class="catalogue-section" id="selected-notes" aria-labelledby="selected-notes-h"><h2 id="selected-notes-h">Selected projects</h2><div class="section-content">
@@ -62,7 +62,7 @@
     <dd>A live web product: row-level security, versioned database migrations,
     a preview deployment for every pull request and a daily check of the live site.
     Its main branch passed 1,620 unit tests and 112 end-to-end browser tests
-    on 28 November 2026. The repository is private because it holds operational configuration,
+    on 21 December 2026. The repository is private because it holds operational configuration,
     and the product is not named here; details on request.</dd>
 
     <dt>Systematic trading research platform <span class="lang">Python, private</span></dt>
@@ -81,8 +81,8 @@
     in real time on one Raspberry Pi, an explainable anomaly model and
     data-source provenance: a reading is labelled <em>hardware</em> only
     when a physical sensor produced it. A replay of London&rsquo;s July 2021 flash flood
-    shows what the public weather grid missed. 476 automated tests and a one-command
-    judge validation passing 5/5 (4 December 2026).</dd>
+    shows what the public weather grid missed. 807 automated tests and a one-command
+    judge validation passing 5/5 (16 December 2026).</dd>
   </dl>
 </div></section>
 
@@ -91,7 +91,9 @@
     <dt><a href="https://github.com/Leo-Y-Zhang/EndeavourRacing">EndeavourRacing</a> <span class="lang">HTML, JavaScript</span></dt>
     <dd>The team’s three web applications for STEM Racing 2026: the public site,
     a lap-time guessing game, and a project, risk and budget dashboard. Each is
-    one self-contained HTML file.</dd>
+    one self-contained HTML file. The team came 1st at the regional finals, with
+    Best Engineered Car, and won Best Portfolios at the UK National Finals
+    (Development Class).</dd>
 
     <dt>Independent research manuscript <span class="lang">June 2026</span></dt>
     <dd>Sixty-two pages on network structure in equity markets: the framework is
@@ -100,12 +102,31 @@
   </dl>
 </div></section>
 
-<section class="catalogue-section" id="index-all" aria-labelledby="index-h"><h2 id="index-h">Everything else, one line each</h2><div class="section-content">
+<section class="catalogue-section" id="open-source" aria-labelledby="open-source-h"><h2 id="open-source-h">Open source</h2><div class="section-content">
+  <dl class="projects">
+    <dt><a href="https://github.com/Hebbian-Robotics/hflow/pulls?q=is%3Apr+author%3ALeo-Y-Zhang+is%3Amerged">hflow</a> <span class="lang">Python</span></dt>
+    <dd>Three pull requests merged into the SDK that Hebbian Robotics (YC S26)
+    makes for checking robot training data. Its LeRobot export was changing column
+    types without saying so: the first fix
+    (<a href="https://github.com/Hebbian-Robotics/hflow/pull/777">#777</a>) keeps the source
+    schema, the second (<a href="https://github.com/Hebbian-Robotics/hflow/pull/781">#781</a>)
+    declares every column that is written and stops an export whose schema differs, and
+    the third (<a href="https://github.com/Hebbian-Robotics/hflow/pull/816">#816</a>) makes the
+    exports open in the official LeRobot loader. Each came with tests.</dd>
+  </dl>
+</div></section>
+
+<section class="catalogue-section" id="index-all" aria-labelledby="index-h"><h2 id="index-h">Everything else, in brief</h2><div class="section-content">
   <dl class="projects">
     <dt><a href="https://github.com/Leo-Y-Zhang/HartBeat">HartBeat</a> <span class="lang">Rust</span></dt>
     <dd>An RV32IMC RISC-V interpreter, checked four independent ways: hand-written
     specification cases, a second implementation, real compiled programs and the
     official riscv-tests.</dd>
+
+    <dt><a href="https://github.com/Leo-Y-Zhang/Osmium">Osmium</a> <span class="lang">Rust</span></dt>
+    <dd>A small x86-64 operating system written from scratch: preemptive multitasking,
+    user programs in ring 3 with their own address spaces, a shell and a RAM-only
+    filesystem. CI boots every push in QEMU and runs the kernel’s own self-tests.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/Ratified">Ratified</a> <span class="lang">Lean 4</span></dt>
     <dd>A machine-checked soundness proof in Lean 4 for the RUP and RAT rules
@@ -141,6 +162,12 @@
     establish is refused. On ARC-Easy, two small models tie within 1.6 points
     when options are scored as continuations and sit 46 points apart when the
     same items are shown as a labelled list.</dd>
+
+    <dt><a href="https://github.com/Leo-Y-Zhang/PromptInjectionLab">PromptInjectionLab</a> <span class="lang">Python</span></dt>
+    <dd>A registered, offline study of four free prompt-injection detectors. Two
+    flagged every ordinary email, web page and table they were shown. For the other
+    two, hiding an attack in a short document cut detection from 91% to 39%
+    (ProtectAI v2) and from 85% to 70% (PangolinGuard).</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/PathTracer">PathTracer</a> <span class="lang">TypeScript</span></dt>
     <dd>A deterministic Monte Carlo path tracer. Its 278 tests check the
@@ -181,7 +208,11 @@
     <dd>Palindromic mixed van der Waerden numbers as SAT, with the same measured account of its limits.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/SuiteAudit">SuiteAudit</a> <span class="lang">Python</span></dt>
-    <dd>Finds the tests that cannot fail: tests that would stay green whatever the code did.</dd>
+    <dd>Finds the tests that cannot fail: tests that would stay green whatever the code did.
+    Install it from <a href="https://pypi.org/project/suiteaudit/">PyPI</a> with <code>pip install suiteaudit</code>, or use the
+    <a href="https://github.com/marketplace/actions/suiteaudit">GitHub Action</a>. It was run on eleven open-source test
+    suites, 19,584 tests, before its release, and the false high-severity findings those
+    runs turned up were fixed first.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/GreekScansion">GreekScansion</a> <span class="lang">Python</span></dt>
     <dd>Scans Greek dactylic hexameter and reports only what the metre itself settles.</dd>
@@ -198,6 +229,14 @@
     <dt><a href="https://github.com/Leo-Y-Zhang/GuessTheElo">Guess the Elo</a> <span class="lang">JavaScript, Python</span></dt>
     <dd>Guess the average rating of two players from a real rated Lichess game, against a
     model that misses by 269 points on average; <a href="https://leo-y-zhang.github.io/GuessTheElo/">play it in the browser</a>.</dd>
+
+    <dt><a href="https://github.com/Leo-Y-Zhang/PitLaneTycoon">Pit Lane Tycoon</a> <span class="lang">Luau</span></dt>
+    <dd>A Roblox tycoon game about running a racing team’s factory, built with Rojo; it
+    is <a href="index.html#pitlanetycoon-h">pictured on the home page</a>.</dd>
+
+    <dt><a href="https://github.com/Leo-Y-Zhang/HowToBreakTheInternet">HowToBreakTheInternet</a> <span class="lang">HTML, Python</span></dt>
+    <dd>A lecture on quantum computing and RSA, given with a co-presenter in October 2026:
+    the slides with live demos, the maths, and four small Python programs.</dd>
   </dl>
 </div></section>
 
