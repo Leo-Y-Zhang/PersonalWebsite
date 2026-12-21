@@ -366,6 +366,21 @@ details.bibtex pre { margin-top: 0.5rem; white-space: pre; overflow-wrap: normal
 .dot-axis { border-bottom: 0; padding-block: 0.3rem 0; color: var(--slate); font-size: 0.85rem; font-variant-numeric: lining-nums tabular-nums; }
 .dot-ticks { display: flex; justify-content: space-between; margin-inline: -1rem; }
 .dot-ticks span { width: 2rem; text-align: center; }
+/* A scatter plot: the drawing is an SVG that scales, the labels are text that does not. */
+.scatter { margin: 0 0 1.75rem; }
+.scatter-plot { position: relative; margin: 0.5rem 0 2.2rem 2.2rem; }
+.scatter svg { display: block; width: 100%; height: auto; overflow: visible; border: solid var(--hairline); border-width: 0 0 1px 1px; }
+.scatter circle { fill: var(--navy); fill-opacity: 0.55; }
+.scatter .intense { fill: var(--ochre); fill-opacity: 1; }
+.scatter path { fill: none; stroke: var(--slate); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.scatter .low { stroke-dasharray: 5 5; }
+.scatter-plot span { position: absolute; color: var(--slate); font-size: 0.85rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.scatter-plot .x { top: calc(100% + 0.55rem); left: calc(var(--at) / 56 * 100%); transform: translateX(-50%); }
+.scatter-plot .y { right: calc(100% + 0.55rem); bottom: calc(var(--at) / 36 * 100%); transform: translateY(50%); }
+.scatter-plot .same-label { left: 55%; bottom: 74%; font-style: italic; }
+.scatter-plot .low-label { right: 0; bottom: calc(5 / 36 * 100% + 0.35rem); }
+.scatter .key.alone { background: var(--navy); opacity: 0.7; }
+.scatter .key.intense { background: var(--ochre); }
 @media (max-width: 700px) {
   .dot-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; }
   .dot-track { grid-column: 1 / -1; grid-row: 2; margin-inline: 0.5rem; }

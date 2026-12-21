@@ -7,37 +7,23 @@ PromptInjectionLab checkout by tools/extract_injection_numbers.py.
 Standard library only:  python -m unittest discover -s tests -v
 """
 
-import json
 import re
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-PAGE = (ROOT / "injection.html").read_text(encoding="utf-8")
-DATA = json.loads((ROOT / "tests" / "data" / "injection_numbers.json").read_text(encoding="utf-8"))
-N = DATA["numbers"]
-SPAN = re.compile(r'<span data-n="(\S+) (\w+)">([^<]*)</span>')
-FORMATS = {
-    "pct": lambda v: "%.0f%%" % (v * 100 + 1e-9),
-    "pts": lambda v: "%.0f" % (abs(v) * 100 + 1e-9),
-    "int": lambda v: "{:,}".format(int(v)),
-}
+from quoted import check_quotes, page, study, typed
+
+PAGE = page("injection.html")
+N = study("injection_numbers.json")["numbers"]
 CLASSIFIERS = ("protectai_v2", "pangolin", "deepset", "fmops")
 
 
 class InjectionNote(unittest.TestCase):
     def test_every_quoted_figure_matches_the_study(self):
-        spans = SPAN.findall(PAGE)
-        self.assertGreater(len(spans), 40)
-        for key, form, text in spans:
-            with self.subTest(figure=key):
-                self.assertEqual(text, FORMATS[form](N[key]))
+        check_quotes(self, PAGE, N, at_least=40)
 
     def test_no_percentage_is_typed_by_hand(self):
-        body = PAGE[PAGE.index("<main"):PAGE.index("</main>")]
-        body = re.sub(r'<div class="dot-row dot-axis".*?</div>', "", body)
-        loose = re.findall(r"\d+%", SPAN.sub("", body))
-        self.assertEqual(loose, ["95%"])  # the "95% interval"
+        # The chart's axis, and the "95% interval".
+        self.assertEqual(typed(PAGE, r"\d+%"), ["0%", "50%", "100%", "95%"])
 
     def test_the_chart_puts_each_mark_where_its_share_is(self):
         rows = re.findall(r'<i class="alone" style="--v:([\d.]+)"></i>'
