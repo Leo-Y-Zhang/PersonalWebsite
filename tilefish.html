@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilefish against Macondo · Leo Y. Zhang</title>
+<meta name="description" content="How Tilefish, a one-file C++ crossword-game engine, came out level with Macondo on BestBot&rsquo;s settings, how the matches were run, and why more thinking time stopped helping.">
+<link rel="canonical" href="https://leo-y-zhang.github.io/PersonalWebsite/tilefish.html">
+<meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1420" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="avatar.png">
+<link rel="preload" href="fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Tilefish against Macondo · Leo Y. Zhang">
+<meta property="og:description" content="How a one-file C++ crossword-game engine came out level with Macondo on BestBot&rsquo;s settings, and why more thinking time stopped helping.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://leo-y-zhang.github.io/PersonalWebsite/tilefish.html">
+<meta property="og:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leo Y. Zhang: combinatorics, game engines and software">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tilefish against Macondo · Leo Y. Zhang">
+<meta name="twitter:description" content="How a one-file C++ crossword-game engine came out level with Macondo on BestBot&rsquo;s settings, and why more thinking time stopped helping.">
+<meta name="twitter:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="identity" href="./"><img class="mark" src="favicon.svg" width="40" height="40" alt=""><span>Leo Y. Zhang</span></a>
+  <nav aria-label="Main navigation">
+    <a href="index.html#work">Work</a> <a href="index.html#mathematics">Mathematics</a> <a href="index.html#try-it">Try it</a> <a href="index.html#index">Index</a> <a href="security.html">Security</a> <a href="index.html#about">About</a> <a href="index.html#contact">Contact</a> <a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a>
+  </nav>
+</header>
+<main id="main">
+<div class="page-intro"><h1>Tilefish against Macondo</h1><p class="deck">Tilefish, my crossword-game engine, is level on wins with Macondo running the settings of Woogles&rsquo; BestBot, at 20 and at 60 seconds a move. This note covers how that was measured, and why more thinking time stopped helping.</p></div>
+
+<section class="catalogue-section" id="opponent" aria-labelledby="opponent-h"><h2 id="opponent-h">The opponent</h2><div class="section-content">
+  <p>Macondo is the Go engine that runs BestBot on Woogles.io, and Woogles calls BestBot the best crossword-game engine it knows of. With BestBot&rsquo;s settings, Macondo simulates 100 candidate moves five plies deep, uses a pre-endgame solver with one tile in the bag, and solves endgames exactly. MAGPIE, the Woogles team&rsquo;s open-source C engine, began as a rewrite of Macondo. Tilefish has played both.</p>
+</div></section>
+
+<section class="catalogue-section" id="engine" aria-labelledby="engine-h"><h2 id="engine-h">How Tilefish chooses a move</h2><div class="section-content">
+  <p>The engine is one C++ file that uses only the standard library, and the same code runs in the browser. It finds every legal move with a GADDAG, reading the same <code>.kwg</code> word files as MAGPIE and Macondo, and gives each move a static score: its points plus the value of the tiles it keeps.</p>
+  <p>The 30 best moves by that score go to a Monte Carlo simulation. Each is played two plies ahead many times, with random tiles for the opponent, and candidates that fall clearly behind are dropped. The static score is blended into the result as a prior, so a short search refines the static choice instead of overriding it on noise.</p>
+  <p>Near the end the search changes. With two to seven tiles in the bag the play-outs run to the end of the game; with one tile a pre-endgame solver takes over, and with the bag empty an endgame search that is exact within its depth. Moves are ranked by winning chance with a small weight on the margin, because in a tournament the margin breaks ties.</p>
+</div></section>
+
+<section class="catalogue-section" id="method" aria-labelledby="method-h"><h2 id="method-h">How the matches were run</h2><div class="section-content">
+  <ul>
+    <li>A referee program sends each engine the position, checks every move and keeps the score.</li>
+    <li>Every deal is played twice with the seats swapped, so both engines get the same tiles, and results are counted over these pairs.</li>
+    <li>Both engines run on the same four-vCPU GitHub machine, with the same time a move, the CSW24 word list and the same values for the tiles kept.</li>
+    <li>The opponents are built from pinned commits, Macondo <code>14c080b</code> and MAGPIE <code>375ad95</code>, and every log records the versions.</li>
+    <li>Each test&rsquo;s hypothesis and pass rule were committed before its first game. Tuning used one range of deal seeds and confirmation another, so no confirmation deal was ever used for tuning.</li>
+    <li>Each game is one line in a public log, and every result in the table below can be recomputed from those logs.</li>
+  </ul>
+  <p>As a check on the harness, Tilefish&rsquo;s static player, with search switched off, scored 49.9% over 400 games against MAGPIE&rsquo;s. The setup itself favours neither side.</p>
+</div></section>
+
+<section class="catalogue-section" id="results" aria-labelledby="results-h"><h2 id="results-h">Results</h2><div class="section-content">
+  <p>Tilefish&rsquo;s score (a win counts 1, a draw &frac12;) and its average margin, on CSW24:</p>
+  <div class="table-scroll"><table>
+    <caption>In brackets, a 95% interval over deal pairs. All matches were played in October 2026.</caption>
+    <thead><tr><th scope="col">Opponent and time a move</th><th scope="col">Games</th><th scope="col">Score</th><th scope="col">Points a game</th></tr></thead>
+    <tbody>
+      <tr><td>Macondo, BestBot&rsquo;s settings, 5&nbsp;s, one thread each</td><td>400</td><td>60.0%</td><td>+42.3</td></tr>
+      <tr><td>Macondo, BestBot&rsquo;s settings, 20&nbsp;s, one thread each</td><td>400</td><td>49.9%</td><td>+15.4</td></tr>
+      <tr><td>The same, on fresh deals</td><td>400</td><td>52.3% (48.0% to 56.5%)</td><td>+21.8 (+12.8 to +30.8)</td></tr>
+      <tr><td>Macondo, BestBot&rsquo;s settings, 60&nbsp;s, four threads each</td><td>832</td><td>48.6% (45.8% to 51.4%)</td><td>+3.2 (&minus;2.2 to +8.7)</td></tr>
+      <tr><td>MAGPIE, 5&nbsp;s, one thread each</td><td>400</td><td>55.8%</td><td>+15.5</td></tr>
+      <tr><td>MAGPIE, 20&nbsp;s, one thread each</td><td>400</td><td>59.6%</td><td>+20.9</td></tr>
+    </tbody>
+  </table></div>
+  <p>At 5 seconds Tilefish is clearly ahead of Macondo, and its interval excludes an even score. At 20 seconds the lead in wins is gone, in two separate 400-game matches, although it still wins more points a game. At four threads and 60 seconds, the closest to a tournament budget tested so far, the score is 48.6% with an interval of 45.8% to 51.4%: level, with the lead in points gone too. Against MAGPIE the lead holds at 20 seconds.</p>
+</div></section>
+
+<section class="catalogue-section" id="why" aria-labelledby="why-h"><h2 id="why-h">Why more time stopped helping</h2><div class="section-content">
+  <p>Tilefish&rsquo;s search makes up its mind early. In the 60-second match, the top two candidates took 99.7% of all the iterations, and the last fifteen-sixteenths of a move changed the choice about once in 60 decisions.</p>
+  <p>A replay study then simulated all 30 candidates in 60 middle-game positions 20,000 times each, with nothing pruned, and scored the engine&rsquo;s choice on samples it had not seen. From about 1.4 seconds on one thread, Tilefish chose the move the long search preferred in all 60 positions, and none of the roughly 1,670 candidates it had pruned early turned out better. Those positions came from self-play on a free word list and may be easier than real games, but the 60-second log points the same way.</p>
+  <p>So at 20 or 60 seconds Tilefish spends most of each move on a question it has already answered. Macondo&rsquo;s simulation is slower, about 6,000 positions a second on one core against Tilefish&rsquo;s 24,000, and at 20 seconds each of its 100 candidates gets only about 200 samples, so extra time still buys it something. That fits the scores: Tilefish&rsquo;s lead is largest at 5 seconds and gone by 20. At 60 seconds Macondo&rsquo;s own stopping rule ended its search after about 20 seconds a move, so it played at full strength while Tilefish used most of the minute.</p>
+  <p>One explanation did not hold up. Both engines&rsquo; win estimates run high late in the game, by similar amounts, so the difference does not lie there.</p>
+  <p>The next gain has to come from spending the settled time on a different question: judging the finalists another way or, under a game clock, stopping once the choice is settled and keeping the time for harder moves. Fixed-time matches cannot measure the second.</p>
+</div></section>
+
+<section class="catalogue-section" id="failed" aria-labelledby="failed-h"><h2 id="failed-h">What did not work</h2><div class="section-content">
+  <p>These changes were each registered before their games and failed their own rules, so the defaults are unchanged. They stay in the log with the successes.</p>
+  <ul>
+    <li>Keeping 100 late-game candidates instead of 30 was screened, then failed its confirmation.</li>
+    <li>A one-move endgame look-ahead inside the play-outs gained about 1.7 points a game against Macondo in a 620-pair test from real late-game positions, but not more wins. It stays an option, off by default.</li>
+    <li>A four-ply second look at the three finalists scored 51.4% against a frozen earlier version of Tilefish, but 50.1% against Macondo, where the unchanged engine had scored 52.25% on the same deals.</li>
+    <li>Inferring the opponent&rsquo;s rack from the game&rsquo;s history failed its screen.</li>
+    <li>Playing the three finalists out to the end of the game failed its screen.</li>
+  </ul>
+</div></section>
+
+<section class="catalogue-section" id="limits" aria-labelledby="limits-h"><h2 id="limits-h">What this does not show</h2><div class="section-content">
+  <ul>
+    <li>That Tilefish is the strongest engine. Against Macondo with BestBot&rsquo;s settings it is level at 20 and 60 seconds, not ahead.</li>
+    <li>Anything beyond CSW24, these budgets and this configuration. In production BestBot thinks for up to three minutes a move on three or four cores; the 60-second, four-thread match is the closest test so far.</li>
+    <li>How MAGPIE does at 60 seconds a move: it has not been measured there.</li>
+  </ul>
+</div></section>
+
+<section class="catalogue-section" id="try" aria-labelledby="try-h"><h2 id="try-h">Try it</h2><div class="section-content">
+  <p><a href="https://leo-y-zhang.github.io/TileFish/">Play Tilefish in the browser</a>, with nothing to install: full games at five strengths, a daily puzzle and a daily endgame, and a game review that judges every move. The code, the referee and every match log are <a href="https://github.com/Leo-Y-Zhang/TileFish">on GitHub</a>, and the <a href="https://github.com/Leo-Y-Zhang/TileFish/blob/main/experiments/README.md">experiment log</a> has each test, failures included.</p>
+  <figure class="plate hero-plate"><img src="assets/img/tilefish.webp" width="1440" height="900" alt="Tilefish daily Scrabble puzzle with the rack EEILOSV" decoding="async" loading="lazy"><figcaption>The daily puzzle for 3 November 2026: find the best move for the rack EEILOSV.</figcaption></figure>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <p>SCRABBLE&reg; is a registered trademark of Hasbro, Inc. in the USA and Canada and of J.W. Spear &amp; Sons Ltd, a subsidiary of Mattel, Inc., elsewhere. Tilefish is an independent project. It is not affiliated with, sponsored or endorsed by Hasbro, Mattel, HarperCollins, NASPA, WESPA, the ABSP, Oxford University Press or Woogles.</p>
+  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 21 December 2026.</p>
+  <p><a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a></p>
+</footer>
+</body>
+</html>
