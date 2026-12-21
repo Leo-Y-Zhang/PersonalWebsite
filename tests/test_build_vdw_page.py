@@ -94,6 +94,24 @@ class Sources:
                                                                encoding="utf-8")
 
 
+class PendingCorrection(unittest.TestCase):
+    # Posted by Alexander Wagner on the A217005 history page, 5 December 2026. 0 marks a colour used once.
+    COLOURING = "10221020201120110202210122020000000001011202110102201220101021102"
+
+    def test_the_colouring_refutes_the_listed_value(self):
+        c = self.COLOURING
+        self.assertEqual((len(c), c.count("0")), (65, 27))
+        for colour in "12":
+            cells = {i for i, x in enumerate(c) if x == colour}
+            self.assertFalse([(a, d) for a in cells for d in range(1, 33)
+                              if a + d in cells and a + 2 * d in cells])
+
+    def test_note_shows_only_while_the_oeis_lists_the_wrong_value(self):
+        self.assertIn("at least 66", bvp.pending_note("A217005", 27, 65))
+        self.assertEqual(bvp.pending_note("A217005", 27, 66), "")
+        self.assertEqual(bvp.pending_note("A217005", 26, 65), "")
+
+
 class LoadAndRender(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
