@@ -245,17 +245,18 @@ def build(mathrecords: Path, snapshots: Path, out: Path) -> None:
   maintained by Tanbir Ahmed, whose computations produced many of the values
   below; his pages have since gone offline. This page is a verifiable
   successor for the five mixed families I work on: <strong>every term</strong>
-  the OEIS records, credited as the OEIS credits it; <strong>every term I
-  added</strong> with a certificate you can check yourself; and <strong>every
-  claim labelled by the kind of evidence behind it</strong>.</p>
+  the OEIS records, credited as the OEIS credits it; <strong>every lower
+  bound I added</strong> with a certificate you can check yourself; and
+  <strong>every claim labelled by the kind of evidence behind it</strong>.</p>
   <ul class="halves">
     <li><strong>Lower bounds are certificates.</strong> Each term I added links a
     witness colouring; checking it needs the definition and nothing else.</li>
     <li><strong>Upper bounds are labelled by their evidence.</strong> The
-    refutations behind those five terms have been reduced to formally checked
-    proof objects: 23,851 per-cube DRAT proofs across the five families, each
-    replayed to <samp>s&nbsp;VERIFIED</samp> by drat-trim, plus a checked proof
-    for each family that its cube set is exhaustive.</li>
+    refutations behind those five terms were reduced to 23,851 DRAT proofs, one
+    for each case of the search, each checked to <samp>s&nbsp;VERIFIED</samp> by
+    drat-trim, plus a checked proof for each family that its cases leave nothing
+    out. The proofs were deleted after checking. CI re-checks the stored records;
+    a full replay takes about 180 CPU-hours.</li>
   </ul>
   <p>Each term is credited as its OEIS entry credits it: the entry’s author
   for its original terms, and the EXTENSIONS line for each term added later.

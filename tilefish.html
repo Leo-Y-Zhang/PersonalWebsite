@@ -34,7 +34,7 @@
   </nav>
 </header>
 <main id="main">
-<div class="page-intro"><h1>Tilefish against Macondo</h1><p class="deck">Tilefish, my crossword-game engine, is level on wins with Macondo running the settings of Woogles&rsquo; BestBot, at 20 and at 60 seconds a move. This note covers how that was measured, and why more thinking time stopped helping.</p></div>
+<div class="page-intro"><h1>Tilefish against Macondo</h1><p class="deck">Tilefish, my crossword-game engine, cannot be separated from Macondo, running the settings of Woogles&rsquo; BestBot, at 20 or at 60 seconds a move. This note covers how that was measured, and why more thinking time stopped helping.</p></div>
 
 <section class="catalogue-section" id="opponent" aria-labelledby="opponent-h"><h2 id="opponent-h">The opponent</h2><div class="section-content">
   <p>Macondo is the Go engine that runs BestBot on Woogles.io, and Woogles calls BestBot the best crossword-game engine it knows of. With BestBot&rsquo;s settings, Macondo simulates 100 candidate moves five plies deep, uses a pre-endgame solver with one tile in the bag, and solves endgames exactly. MAGPIE, the Woogles team&rsquo;s open-source C engine, began as a rewrite of Macondo. Tilefish has played both.</p>
@@ -72,7 +72,7 @@
       <tr><td>MAGPIE, 20&nbsp;s, one thread each</td><td>400</td><td>59.6%</td><td>+20.9</td></tr>
     </tbody>
   </table></div>
-  <p>At 5 seconds Tilefish is clearly ahead of Macondo, and its interval excludes an even score. At 20 seconds the lead in wins is gone, in two separate 400-game matches, although it still wins more points a game. At four threads and 60 seconds, the closest to a tournament budget tested so far, the score is 48.6% with an interval of 45.8% to 51.4%: level, with the lead in points gone too. Against MAGPIE the lead holds at 20 seconds.</p>
+  <p>At 5 seconds Tilefish is clearly ahead of Macondo, and its interval excludes an even score. At 20 seconds the lead in wins is gone, in two separate 400-game matches, although it still wins more points a game. At four threads and 60 seconds, the closest to a tournament budget tested so far, the score is 48.6% with an interval of 45.8% to 51.4%: level, with the lead in points gone too. Against MAGPIE the lead holds at 20 seconds on one thread; with four threads each at 5 seconds a move it was 51.5% of 200 games, too few to call.</p>
 </div></section>
 
 <section class="catalogue-section" id="why" aria-labelledby="why-h"><h2 id="why-h">Why more time stopped helping</h2><div class="section-content">
