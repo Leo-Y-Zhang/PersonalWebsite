@@ -367,6 +367,20 @@ details.bibtex pre { margin-top: 0.5rem; white-space: pre; overflow-wrap: normal
 .dot-axis { border-bottom: 0; padding-block: 0.3rem 0; color: var(--slate); font-size: 0.85rem; font-variant-numeric: lining-nums tabular-nums; }
 .dot-ticks { display: flex; justify-content: space-between; margin-inline: -1rem; }
 .dot-ticks span { width: 2rem; text-align: center; }
+/* A small puzzle: numbered rules, the lists of guests, and steps that force one another. */
+.rules { max-width: 66ch; margin: 0 0 1.5rem; padding-left: 1.6rem; }
+.rules li { margin-bottom: 0.35rem; }
+.rules li::marker { font-variant-numeric: lining-nums; color: var(--slate); }
+.lists { max-width: 26rem; }
+.lists td span { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1.5px solid var(--slate); vertical-align: -0.05em; }
+.lists .comes { background: var(--navy); border-color: var(--navy); }
+.lists th:last-child, .lists td:last-child { width: 40%; }
+.chain { list-style: none; max-width: 30rem; margin: 0 0 1.5rem; padding: 0; }
+.chain li { position: relative; display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: 0.45rem 0 0.45rem 1.5rem; }
+.chain li span { color: var(--slate); font-size: 1rem; white-space: nowrap; }
+.chain li::before { content: ""; position: absolute; left: 0; top: 1rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--navy); }
+.chain li:not(:last-child)::after { content: ""; position: absolute; left: 0.31rem; top: 1.7rem; bottom: -1rem; border-left: 1.5px solid var(--navy); }
+.chain li:last-child::before { background: var(--ochre); }
 /* Beside a project on the home page the chart has half the width: names above their tracks. */
 .work-visual .dots { margin-bottom: 0; }
 .work-visual .dot-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; }
@@ -417,6 +431,6 @@ details.bibtex pre { margin-top: 0.5rem; white-space: pre; overflow-wrap: normal
   .table-scroll .wide { min-width: 31rem; font-size: 0.95rem; }
 }
 @media print {
-  .dots .alone { background: #222; print-color-adjust: exact; }
+  .dots .alone, .lists .comes, .chain li::before { background: #222; print-color-adjust: exact; }
   .dots { break-inside: avoid; }
 }

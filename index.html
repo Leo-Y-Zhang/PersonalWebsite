@@ -169,7 +169,7 @@ python scripts/judge_validate.py</code></pre></div></article>
 <ul class="math-lines">
 <li>Mixed van der Waerden numbers: 5 terms, <a href="https://github.com/Leo-Y-Zhang/MathRecords">MathRecords</a>.</li>
 <li>2-colour Rado numbers for <span class="formula">x<span class="ss"><sup>2</sup><sub>1</sub></span> + … + x<span class="ss"><sup>2</sup><sub><var>n</var></sub></span> = z<sup>2</sup></span>: <a href="https://oeis.org/A250026">A250026</a> a(31) to a(60), 30 terms, <a href="https://github.com/Leo-Y-Zhang/RadoRecords">RadoRecords</a>.</li>
-<li>Sequences about bishops, by <a href="bishops.html">turning the board 45 degrees</a>: 14 terms in 7 sequences, <a href="https://github.com/Leo-Y-Zhang/GraphRecords">GraphRecords</a>.</li>
+<li>Sequences about bishops, by <a href="bishops.html">counting rooks instead</a>: 14 terms in 7 sequences, <a href="https://github.com/Leo-Y-Zhang/GraphRecords">GraphRecords</a>.</li>
 <li>Sequences that stopped where a brute force got slow: 123 terms in 7 sequences, <a href="https://github.com/Leo-Y-Zhang/OEISHeadroom">OEISHeadroom</a>.</li>
 <li>Erdős problem #176: <a href="https://oeis.org/A398541">A398541</a> a(16) and a(17), 2 terms. The search for a(17) is in <a href="https://github.com/Leo-Y-Zhang/DiscrepancyRecords">DiscrepancyRecords</a>.</li>
 </ul>
@@ -244,7 +244,7 @@ python scripts/judge_validate.py</code></pre></div></article>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/BishopVerify">BishopVerify</a></dt><dd>Checks on the files behind ten new terms of five OEIS bishop-graph sequences: format, structural identities, a brute-force recount of small boards, and a live comparison with the published record.</dd></div>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/CycleRamsey">CycleRamsey</a></dt><dd>Three-colour cycle Ramsey numbers as SAT: an independent encoding, a solver-free witness checker, and a measured account of where the method stops.</dd></div>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/PalindromicVDW">PalindromicVDW</a></dt><dd>Palindromic mixed van der Waerden numbers as SAT: an encoding, an independent checker, and the measured point where a desktop solver stops.</dd></div>
-<div><dt><a href="https://github.com/Leo-Y-Zhang/Refute">Refute</a></dt><dd>A DRAT and LRAT proof checker in Rust with no dependencies, plus a browser version that keeps files on your machine.</dd></div>
+<div><dt><a href="https://github.com/Leo-Y-Zhang/Refute">Refute</a></dt><dd>A DRAT and LRAT proof checker in Rust with no dependencies, plus a browser version that keeps files on your machine. <a href="checker.html">Read the note</a>.</dd></div>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/Ratified">Ratified</a></dt><dd>Machine-checked soundness proof in Lean 4 for the RUP and RAT rules that DRAT proof checkers apply.</dd></div>
 </dl></div>
 <div class="index-group"><h3>Games</h3><dl class="repo-index">
@@ -291,7 +291,8 @@ python scripts/judge_validate.py</code></pre></div></article>
 <section class="catalogue-section" id="recent" aria-labelledby="recent-h">
 <h2 id="recent-h">Recent</h2>
 <div class="section-content">
-<dl class="recent"><dt><time datetime="2026-12-22">22 Dec 2026</time></dt><dd><a href="bishops.html">Turn the board 45 degrees</a>: a bishop becomes a rook, and seven OEIS sequences get fourteen more terms.</dd>
+<dl class="recent"><dt><time datetime="2026-12-22">22 Dec 2026</time></dt><dd><a href="checker.html">Who checks the checker?</a> How a proof that a puzzle has no solution is checked, and how to know that the checker is right.</dd>
+<dt><time datetime="2026-12-22">22 Dec 2026</time></dt><dd><a href="bishops.html">Turn the board 45 degrees</a>: a bishop becomes a rook, and counting rooks added fourteen terms to seven OEIS sequences.</dd>
 <dt><time datetime="2026-12-22">22 Dec 2026</time></dt><dd><a href="rain.html">The rain the weather grid misses</a>: five years of rain gauges around London against the public 9 km grid.</dd>
 <dt><time datetime="2026-12-21">21 Dec 2026</time></dt><dd><a href="tilefish.html">A note on the Tilefish matches against Macondo</a>: no clear winner at 20 or 60 seconds a move, and why more thinking time stopped helping.</dd>
 <dt><time datetime="2026-12-17">17 Dec 2026</time></dt><dd><a href="https://github.com/Leo-Y-Zhang/SuiteAudit">SuiteAudit</a> 0.1.0, which finds tests that cannot fail, was released on <a href="https://pypi.org/project/suiteaudit/">PyPI</a> and the <a href="https://github.com/marketplace/actions/suiteaudit">GitHub Marketplace</a>.</dd>

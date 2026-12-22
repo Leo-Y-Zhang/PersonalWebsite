@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turn the board 45 degrees · Leo Y. Zhang</title>
-<meta name="description" content="Turn a board by 45 degrees and a bishop moves like a rook. That was enough to add fourteen terms to seven sequences in the OEIS.">
+<meta name="description" content="Turn a board by 45 degrees and a bishop moves like a rook. Counting rooks instead added fourteen terms to seven sequences in the OEIS.">
 <link rel="canonical" href="https://leo-y-zhang.github.io/PersonalWebsite/bishops.html">
 <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1420" media="(prefers-color-scheme: dark)">
@@ -13,7 +13,7 @@
 <link rel="preload" href="fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <meta property="og:title" content="Turn the board 45 degrees · Leo Y. Zhang">
-<meta property="og:description" content="Turn a board by 45 degrees and a bishop moves like a rook. That was enough to add fourteen terms to seven sequences in the OEIS.">
+<meta property="og:description" content="Turn a board by 45 degrees and a bishop moves like a rook. Counting rooks instead added fourteen terms to seven sequences in the OEIS.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://leo-y-zhang.github.io/PersonalWebsite/bishops.html">
 <meta property="og:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="Leo Y. Zhang: combinatorics, game engines and software">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Turn the board 45 degrees · Leo Y. Zhang">
-<meta name="twitter:description" content="Turn a board by 45 degrees and a bishop moves like a rook. That was enough to add fourteen terms to seven sequences in the OEIS.">
+<meta name="twitter:description" content="Turn a board by 45 degrees and a bishop moves like a rook. Counting rooks instead added fourteen terms to seven sequences in the OEIS.">
 <meta name="twitter:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
 </head>
 <body>
@@ -38,7 +38,7 @@
 
 <section class="catalogue-section" id="question" aria-labelledby="question-h"><h2 id="question-h">The question</h2><div class="section-content">
   <p>Choose some squares of a board. Call the choice <em>connected</em> if a bishop can travel between any two of the chosen squares and land only on chosen ones. It may slide over the others. How many connected choices does a board have?</p>
-  <p>For boards of side 1 to 5 there are <span data-n="A291595.1 int">1</span>, <span data-n="A291595.2 int">6</span>, <span data-n="A291595.3 int">35</span>, <span data-n="A291595.4 int">336</span> and <span data-n="A291595.5 int">8,095</span>. This is sequence <a href="https://oeis.org/A291595">A291595</a> in the On-Line Encyclopedia of Integer Sequences (OEIS). Eric W. Weisstein added it in 2017, up to side <span data-n="before.A291595 int">9</span>, and it was marked as needing more terms.</p>
+  <p>For boards of side 1 to 5 there are <span data-n="A291595.1 int">1</span>, <span data-n="A291595.2 int">6</span>, <span data-n="A291595.3 int">35</span>, <span data-n="A291595.4 int">336</span> and <span data-n="A291595.5 int">8,095</span>. This is sequence <a href="https://oeis.org/A291595">A291595</a> in the On-Line Encyclopedia of Integer Sequences (OEIS). Eric W. Weisstein added it in 2017, Andrew Howroyd took it to side <span data-n="before.A291595 int">9</span>, and it was marked as needing more terms.</p>
   <p>Trying every choice is hopeless. A board of side 11 has 121 squares, each in or out, and 2<sup>121</sup> is a number of 37 digits. One saving comes free: a bishop never leaves its colour, so the black and the white squares can be counted separately and added. That still leaves <span data-n="squares.11 int">61</span> black squares. At a billion choices a second, they alone would take 73 years.</p>
 </div></section>
 
@@ -78,7 +78,7 @@
       <tr><th scope="row">11</th><td><span data-n="choices.11 int">2,305,843,009,213,693,952</span></td><td><span data-n="states.black.11 int">1,343,614</span></td></tr>
     </tbody>
   </table></div>
-  <p>The last column also shows where the method stops. It grows about tenfold from side 3 to 5, and about 34-fold from 9 to 11. Side 13 was out of reach of my machine. The turn was worth one to three more terms a sequence, not twenty.</p>
+  <p>The last column also shows where the method stops. It grows about tenfold from side 3 to 5, and about 34-fold from 9 to 11. Side 13 was out of reach of my machine. The method was worth one to three more terms a sequence, not twenty.</p>
 </div></section>
 
 <section class="catalogue-section" id="terms" aria-labelledby="terms-h"><h2 id="terms-h">Fourteen terms</h2><div class="section-content">
@@ -107,7 +107,7 @@
   <ul>
     <li>It gives every term that was already published, for all seven sequences.</li>
     <li>On boards up to 6 by 6 it agrees with trying every choice.</li>
-    <li>A second method gives the same value for 11 of the 14 terms. It counts everything that uses a given set of columns and rows, then takes away what falls apart. On the largest black board it needed <span data-n="second.black.11 hours">8</span> hours.</li>
+    <li>A second method gives the same value for 11 of the 14 terms. For each set of columns and rows it counts the choices that use exactly those, and takes away the ones that fall apart. On the largest black board it needed <span data-n="second.black.11 hours">8</span> hours.</li>
     <li>The other three follow from those 11. On a board of even side, the black squares are the mirror image of the white ones; and the whole board is black plus white.</li>
   </ul>
   <p>That is strong evidence. It is not a proof.</p>

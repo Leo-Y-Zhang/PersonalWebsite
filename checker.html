@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who checks the checker? · Leo Y. Zhang</title>
+<meta name="description" content="When a solver says that a puzzle has no solution, it can hand over a proof. How such proofs are checked, and how to know that the checker is right.">
+<link rel="canonical" href="https://leo-y-zhang.github.io/PersonalWebsite/checker.html">
+<meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1420" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="avatar.png">
+<link rel="preload" href="fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Who checks the checker? · Leo Y. Zhang">
+<meta property="og:description" content="When a solver says that a puzzle has no solution, it can hand over a proof. How such proofs are checked, and how to know that the checker is right.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://leo-y-zhang.github.io/PersonalWebsite/checker.html">
+<meta property="og:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leo Y. Zhang: combinatorics, game engines and software">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Who checks the checker? · Leo Y. Zhang">
+<meta name="twitter:description" content="When a solver says that a puzzle has no solution, it can hand over a proof. How such proofs are checked, and how to know that the checker is right.">
+<meta name="twitter:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="identity" href="./"><img class="mark" src="favicon.svg" width="40" height="40" alt=""><span>Leo Y. Zhang</span></a>
+  <nav aria-label="Main navigation">
+    <a href="index.html#work">Work</a> <a href="index.html#mathematics">Mathematics</a> <a href="index.html#try-it">Try it</a> <a href="index.html#index">Index</a> <a href="security.html">Security</a> <a href="index.html#competitions">Competitions</a> <a href="index.html#about">About</a> <a href="index.html#contact">Contact</a> <a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a>
+  </nav>
+</header>
+<main id="main">
+<div class="page-intro"><h1>Who checks the checker?</h1><p class="deck">When a solver says that a puzzle has no solution, it can hand over a proof. I wrote a program that checks such proofs, and then proved that the rules it uses are sound.</p></div>
+
+<section class="catalogue-section" id="yes-no" aria-labelledby="yes-no-h"><h2 id="yes-no-h">Yes is easy, no is hard</h2><div class="section-content">
+  <p>Ann, Bo and Cy are invited to a party, and there are five rules.</p>
+  <ol class="rules" id="party">
+    <li data-clause="A B">Ann or Bo comes.</li>
+    <li data-clause="-A C">If Ann comes, so does Cy.</li>
+    <li data-clause="-B C">If Bo comes, so does Cy.</li>
+    <li data-clause="-A -C">Ann and Cy do not come together.</li>
+    <li data-clause="-B -C">Bo and Cy do not come together.</li>
+  </ol>
+  <p>If some guest list worked, showing it would settle the matter. Here none does. With three people you can try all eight:</p>
+  <div class="table-scroll" role="region" aria-label="The eight guest lists" tabindex="0"><table class="lists">
+    <caption>A filled dot comes, an empty one stays at home. Every list breaks a rule.</caption>
+    <thead><tr><th scope="col">Ann</th><th scope="col">Bo</th><th scope="col">Cy</th><th scope="col">Breaks rule</th></tr></thead>
+    <tbody>
+      <tr><td><span class="stays" role="img" aria-label="stays at home"></span></td><td><span class="stays" role="img" aria-label="stays at home"></span></td><td><span class="stays" role="img" aria-label="stays at home"></span></td><td>1</td></tr>
+      <tr><td><span class="stays" role="img" aria-label="stays at home"></span></td><td><span class="stays" role="img" aria-label="stays at home"></span></td><td><span class="comes" role="img" aria-label="comes"></span></td><td>1</td></tr>
+      <tr><td><span class="stays" role="img" aria-label="stays at home"></span></td><td><span class="comes" role="img" aria-label="comes"></span></td><td><span class="stays" role="img" aria-label="stays at home"></span></td><td>3</td></tr>
+      <tr><td><span class="stays" role="img" aria-label="stays at home"></span></td><td><span class="comes" role="img" aria-label="comes"></span></td><td><span class="comes" role="img" aria-label="comes"></span></td><td>5</td></tr>
+      <tr><td><span class="comes" role="img" aria-label="comes"></span></td><td><span class="stays" role="img" aria-label="stays at home"></span></td><td><span class="stays" role="img" aria-label="stays at home"></span></td><td>2</td></tr>
+      <tr><td><span class="comes" role="img" aria-label="comes"></span></td><td><span class="stays" role="img" aria-label="stays at home"></span></td><td><span class="comes" role="img" aria-label="comes"></span></td><td>4</td></tr>
+      <tr><td><span class="comes" role="img" aria-label="comes"></span></td><td><span class="comes" role="img" aria-label="comes"></span></td><td><span class="stays" role="img" aria-label="stays at home"></span></td><td>2 and 3</td></tr>
+      <tr><td><span class="comes" role="img" aria-label="comes"></span></td><td><span class="comes" role="img" aria-label="comes"></span></td><td><span class="comes" role="img" aria-label="comes"></span></td><td>4 and 5</td></tr>
+    </tbody>
+  </table></div>
+  <p>Programs that solve such puzzles are called SAT solvers, and I use them for mathematics. One small step of my <a href="index.html#mathematics">van der Waerden computation</a> is a puzzle with <span data-n="vdw.variables int">157</span> guests. Nobody can try 2<sup>157</sup> lists, so when the solver says no, it has to give a reason that something else can check.</p>
+</div></section>
+
+<section class="catalogue-section" id="proof" aria-labelledby="proof-h"><h2 id="proof-h">A proof is a list of small steps</h2><div class="section-content">
+  <p>For the party, the proof is one line: <em>Ann stays at home</em>. To check it, suppose the opposite and follow only what is forced.</p>
+  <ol class="chain" data-assume="A">
+    <li>Suppose that Ann comes.</li>
+    <li>Then Cy comes. <span>rule 2</span></li>
+    <li>Then Ann does not come. <span>rule 4</span></li>
+  </ol>
+  <p>That is a clash, so the line is right, and it becomes a sixth rule. Now the rules clash all by themselves:</p>
+  <ol class="chain" data-assume="">
+    <li>Ann stays at home. <span>the new line</span></li>
+    <li>Then Bo comes. <span>rule 1</span></li>
+    <li>Then Cy comes. <span>rule 3</span></li>
+    <li>But Bo and Cy do not come together. <span>rule 5</span></li>
+  </ol>
+  <p>There was nothing to guess. That is why a checker can be a small program, much simpler than the solver it checks.</p>
+</div></section>
+
+<section class="catalogue-section" id="strange" aria-labelledby="strange-h"><h2 id="strange-h">A line that does not follow</h2><div class="section-content">
+  <p>Solvers also use a stranger kind of line. Take another party, with two rules.</p>
+  <ol class="rules" id="second">
+    <li data-clause="A B">Ann or Bo comes.</li>
+    <li data-clause="-C A B">If Cy comes, so does Ann or Bo.</li>
+  </ol>
+  <p>A proof may now add the line <em data-clause="C">Cy comes</em>. It does not follow: Ann alone is a perfectly good list. But nothing is lost by it either. Take any good list and add Cy. The only rule that could object is the second, and the first already keeps it satisfied. So if there was a good list before, there still is one.</p>
+  <p>The checker must look at every rule that could object. If it misses one, it can be talked into calling a solvable puzzle impossible.</p>
+</div></section>
+
+<section class="catalogue-section" id="second-opinion" aria-labelledby="second-opinion-h"><h2 id="second-opinion-h">First answer: a second opinion</h2><div class="section-content">
+  <p>The usual checker for these proofs is a program called drat-trim. If it has a mistake, so may everything that rests on it. A second checker, written separately, is unlikely to have the same one. Mine is <a href="https://github.com/Leo-Y-Zhang/Refute">Refute</a>, in Rust. I let the two judge the same proofs, many of them damaged on purpose: <span data-n="fuzz.comparisons int">30,564</span> times, on <span data-n="fuzz.cases int">10,000</span> random formulas. Refute never accepted a proof that was wrong.</p>
+  <p>The damaged proofs held a surprise. In <span data-n="fuzz.still_valid int">10,768</span> of them the damage did no harm, because it had hit a line that nothing later needed. A test that expected every damaged proof to fail would itself have been wrong.</p>
+</div></section>
+
+<section class="catalogue-section" id="theorem" aria-labelledby="theorem-h"><h2 id="theorem-h">Second answer: a theorem</h2><div class="section-content">
+  <p>Tests only speak for the proofs that were tried. So I wrote a small checker in Lean 4, a language in which a computer can also check mathematical proofs, and proved this about it:</p>
+  <pre class="run" tabindex="0"><code>theorem checkProof_sound : ∀ (f : Formula) (steps : List Step),
+    checkProof f steps = true → Unsatisfiable f</code></pre>
+  <p>In words: if the checker says yes, the formula has no solution. This holds for every formula and every proof, including one written to fool it. For the strange kind of line, the argument is the one with Cy: take a solution, and change one thing in it.</p>
+  <p>A theorem can still be about the wrong thing. So I left out parts of the rules on purpose, one at a time, in seven ways. The build failed all seven times.</p>
+</div></section>
+
+<section class="catalogue-section" id="size" aria-labelledby="size-h"><h2 id="size-h">At full size</h2><div class="section-content">
+  <p>Refute has checked the proofs behind 24 of my terms of <a href="https://oeis.org/A250026">A250026</a>, straight from the solver. The largest proof I have given it, from the van der Waerden work, is <span data-n="largest.megabytes num">87.5</span> MB long and adds <span data-n="largest.additions int">763,382</span> lines. It took <span data-n="largest.seconds int">51</span> seconds and only <span data-n="largest.memory_mb num">31.2</span> MB of memory, because Refute forgets a line once the proof has deleted it.</p>
+</div></section>
+
+<section class="catalogue-section" id="limits" aria-labelledby="limits-h"><h2 id="limits-h">What this does not show</h2><div class="section-content">
+  <ul>
+    <li>That Refute itself has no mistakes. The theorem is about the small checker in Lean. The two follow the same rules and agree on all <span data-n="fixtures.agreed int">9</span> test proofs I gave to both, and that is the whole connection.</li>
+    <li>That the files are read correctly. The theorem starts after that.</li>
+    <li>That good proofs are accepted. A checker that always said no would satisfy the theorem too.</li>
+  </ul>
+</div></section>
+
+<section class="catalogue-section" id="check" aria-labelledby="check-h"><h2 id="check-h">Try it</h2><div class="section-content">
+  <p><a href="https://leo-y-zhang.github.io/Refute/">Refute runs in the browser</a>, with examples to start from; your files stay on your computer. The theorem and its proof are in <a href="https://github.com/Leo-Y-Zhang/Ratified">Ratified</a> and in a <a href="https://aixiv.online/abs/2610.03288">preprint</a>.</p>
+  <p>A test in this site&rsquo;s repository checks the two parties on this page, the table and both chains of steps, and compares the other figures with the two projects.</p>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 22 December 2026.</p>
+  <p><a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a></p>
+</footer>
+</body>
+</html>

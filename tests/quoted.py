@@ -15,6 +15,7 @@ FORMATS = {
     "pts": lambda v: "%.0f" % (abs(v) * 100 + 1e-9),
     "int": lambda v: "{:,}".format(int(v)),
     "mm": lambda v: ("%.2f" % v if round(v, 1) != round(v, 2) else "%.1f" % v),
+    "num": lambda v: "%g" % v,
     "mins": lambda v: "%.0f" % (v / 60),
     "hours": lambda v: "%.0f" % (v / 3600),
 }
