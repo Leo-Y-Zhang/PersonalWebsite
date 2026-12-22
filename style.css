@@ -225,8 +225,9 @@ pre code, pre samp { font-size: 1em; }
 /* Commands are copied, not read: keep each one on its line and scroll instead of
    breaking a path in the middle. */
 pre.run { white-space: pre; overflow-wrap: normal; }
-.type-plate pre { padding: 0; border: 0; margin: 0; font-size: 0.95rem; letter-spacing: 0.02em; }
+.type-plate pre { padding: 0; border: 0; margin: 0; font-size: clamp(0.64rem, 3.2vw, 0.95rem); letter-spacing: 0.02em; }
 .type-plate .caption { margin: 0.65rem 0 0; }
+.type-plate em { font-style: normal; text-decoration: underline 2px var(--ochre); text-underline-offset: 0.3em; }
 table { border-collapse: collapse; width: 100%; font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
 caption { caption-side: bottom; padding-top: 0.7rem; }
 th, td { padding: 0.65rem 0.75rem 0.65rem 0; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; }
@@ -366,6 +367,12 @@ details.bibtex pre { margin-top: 0.5rem; white-space: pre; overflow-wrap: normal
 .dot-axis { border-bottom: 0; padding-block: 0.3rem 0; color: var(--slate); font-size: 0.85rem; font-variant-numeric: lining-nums tabular-nums; }
 .dot-ticks { display: flex; justify-content: space-between; margin-inline: -1rem; }
 .dot-ticks span { width: 2rem; text-align: center; }
+/* Beside a project on the home page the chart has half the width: names above their tracks. */
+.work-visual .dots { margin-bottom: 0; }
+.work-visual .dot-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; }
+.work-visual .dot-track { grid-column: 1 / -1; grid-row: 2; margin-inline: 0.5rem; }
+.work-visual .dot-axis > span:first-child, .work-visual .dot-axis > span:last-child { display: none; }
+.work-visual .dot-ticks { grid-column: 1 / -1; margin-inline: -0.5rem; }
 /* A scatter plot: the drawing is an SVG that scales, the labels are text that does not. */
 .scatter { margin: 0 0 1.75rem; }
 .scatter-plot { position: relative; margin: 0.5rem 0 2.2rem 2.2rem; }
