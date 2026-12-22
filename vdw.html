@@ -41,17 +41,18 @@
   maintained by Tanbir Ahmed, whose computations produced many of the values
   below; his pages have since gone offline. This page is a verifiable
   successor for the five mixed families I work on: <strong>every term</strong>
-  the OEIS records, credited as the OEIS credits it; <strong>every term I
-  added</strong> with a certificate you can check yourself; and <strong>every
-  claim labelled by the kind of evidence behind it</strong>.</p>
+  the OEIS records, credited as the OEIS credits it; <strong>every lower
+  bound I added</strong> with a certificate you can check yourself; and
+  <strong>every claim labelled by the kind of evidence behind it</strong>.</p>
   <ul class="halves">
     <li><strong>Lower bounds are certificates.</strong> Each term I added links a
     witness colouring; checking it needs the definition and nothing else.</li>
     <li><strong>Upper bounds are labelled by their evidence.</strong> The
-    refutations behind those five terms have been reduced to formally checked
-    proof objects: 23,851 per-cube DRAT proofs across the five families, each
-    replayed to <samp>s&nbsp;VERIFIED</samp> by drat-trim, plus a checked proof
-    for each family that its cube set is exhaustive.</li>
+    refutations behind those five terms were reduced to 23,851 DRAT proofs, one
+    for each case of the search, each checked to <samp>s&nbsp;VERIFIED</samp> by
+    drat-trim, plus a checked proof for each family that its cases leave nothing
+    out. The proofs were deleted after checking. CI re-checks the stored records;
+    a full replay takes about 180 CPU-hours.</li>
   </ul>
   <p>Each term is credited as its OEIS entry credits it: the entry’s author
   for its original terms, and the EXTENSIONS line for each term added later.
@@ -63,7 +64,7 @@
   <p>The tables are generated from the OEIS and cross-checked against the
   b-files in <a href="https://github.com/Leo-Y-Zhang/MathRecords">MathRecords</a>
   by <a href="https://github.com/Leo-Y-Zhang/PersonalWebsite/blob/main/tools/build_vdw_page.py">a script that refuses to build the page
-  if the two sources disagree</a>. It was last regenerated 21 December 2026.</p>
+  if the two sources disagree</a>. It was last regenerated 22 December 2026.</p>
 </div></section>
 
 <section class="catalogue-section" id="tables" aria-labelledby="tables-h"><h2 id="tables-h">The five families</h2><div class="section-content">
@@ -72,7 +73,7 @@
   <p class="seqdef">Van der Waerden numbers <span class="m">w(</span>j+2; t<sub>0</sub>,t<sub>1</sub>,&hellip;,t<sub>j-1</sub>, 3, 4<span class="m">)</span> with t<sub>0</sub> = t<sub>1</sub> = &hellip; = t<sub>j-1</sub> = 2.</p>
   <div class="table-scroll" role="region" aria-label="A217058 values" tabindex="0">
   <table class="seqs">
-    <caption>Terms and credits as recorded by the OEIS on 21 December 2026.</caption>
+    <caption>Terms and credits as recorded by the OEIS on 22 December 2026.</caption>
     <thead>
       <tr><th scope="col">Term</th><th scope="col">Value</th><th scope="col">Provenance</th></tr>
     </thead>
@@ -195,7 +196,7 @@
   <p class="seqdef">Van der Waerden numbers <span class="m">w(</span>j+2; t<sub>0</sub>,t<sub>1</sub>,&hellip;,t<sub>j-1</sub>, 3, 3<span class="m">)</span> with t<sub>0</sub> = t<sub>1</sub> = &hellip; = t<sub>j-1</sub> = 2.</p>
   <div class="table-scroll" role="region" aria-label="A217005 values" tabindex="0">
   <table class="seqs">
-    <caption>Terms and credits as recorded by the OEIS on 21 December 2026.</caption>
+    <caption>Terms and credits as recorded by the OEIS on 22 December 2026.</caption>
     <thead>
       <tr><th scope="col">Term</th><th scope="col">Value</th><th scope="col">Provenance</th></tr>
     </thead>
@@ -338,7 +339,7 @@
       <tr>
         <th scope="row" class="m">a(27)</th>
         <td class="m">65</td>
-        <td>Marek Ochocki, Oct 2026</td>
+        <td>Marek Ochocki, Oct 2026; correction pending at the OEIS: Alexander Wagner <a href="https://oeis.org/history?seq=A217005">posted a valid colouring of 1 to 65</a> on 5 December 2026, so the value is at least 66, and Ochocki’s <a href="https://doi.org/10.5281/zenodo.25287935">corrected preprint</a> gives 66</td>
       </tr>
       <tr>
         <th scope="row" class="m">a(28)</th>
@@ -378,7 +379,7 @@
   <p class="seqdef">Van der Waerden numbers <span class="m">w(</span>j+2; t<sub>0</sub>,t<sub>1</sub>,&hellip;,t<sub>j-1</sub>, 4, 4<span class="m">)</span> with t<sub>0</sub> = t<sub>1</sub> = &hellip; = t<sub>j-1</sub> = 2.</p>
   <div class="table-scroll" role="region" aria-label="A217007 values" tabindex="0">
   <table class="seqs">
-    <caption>Terms and credits as recorded by the OEIS on 21 December 2026.</caption>
+    <caption>Terms and credits as recorded by the OEIS on 22 December 2026.</caption>
     <thead>
       <tr><th scope="col">Term</th><th scope="col">Value</th><th scope="col">Provenance</th></tr>
     </thead>
@@ -451,7 +452,7 @@
   <p class="seqdef">Van der Waerden numbers <span class="m">w(</span>j+2; t<sub>0</sub>,t<sub>1</sub>,&hellip;,t<sub>j-1</sub>, 4, 5<span class="m">)</span> with t<sub>0</sub> = t<sub>1</sub> = &hellip; = t<sub>j-1</sub> = 2.</p>
   <div class="table-scroll" role="region" aria-label="A217236 values" tabindex="0">
   <table class="seqs">
-    <caption>Terms and credits as recorded by the OEIS on 21 December 2026.</caption>
+    <caption>Terms and credits as recorded by the OEIS on 22 December 2026.</caption>
     <thead>
       <tr><th scope="col">Term</th><th scope="col">Value</th><th scope="col">Provenance</th></tr>
     </thead>
@@ -499,7 +500,7 @@
   <p class="seqdef">Van der Waerden numbers <span class="m">w(</span>j+2; t<sub>0</sub>,t<sub>1</sub>,&hellip;,t<sub>j-1</sub>, 3, 5<span class="m">)</span> with t<sub>0</sub> = t<sub>1</sub> = &hellip; = t<sub>j-1</sub> = 2.</p>
   <div class="table-scroll" role="region" aria-label="A217059 values" tabindex="0">
   <table class="seqs">
-    <caption>Terms and credits as recorded by the OEIS on 21 December 2026.</caption>
+    <caption>Terms and credits as recorded by the OEIS on 22 December 2026.</caption>
     <thead>
       <tr><th scope="col">Term</th><th scope="col">Value</th><th scope="col">Provenance</th></tr>
     </thead>
@@ -637,7 +638,7 @@
 
 </main>
 <footer class="site-footer">
-  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 21 December 2026.</p>
+  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 22 December 2026.</p>
   <p><a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a></p>
 </footer>
 </body>

@@ -1,0 +1,18 @@
+{
+ "commits": {
+  "Ratified": "adb95372b00147c73ec4d035bddcb86f5bd7f085",
+  "Refute": "8ca4fc4dea2fb985b7b5e9541d36f8e7b25bea2f"
+ },
+ "numbers": {
+  "fixtures.agreed": 9,
+  "fuzz.cases": 10000,
+  "fuzz.comparisons": 30564,
+  "fuzz.false_accepts": 0,
+  "fuzz.still_valid": 10768,
+  "largest.additions": 763382,
+  "largest.megabytes": 87.5,
+  "largest.memory_mb": 31.2,
+  "largest.seconds": 51,
+  "vdw.variables": 157
+ }
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn the board 45 degrees · Leo Y. Zhang</title>
+<meta name="description" content="Turn a board by 45 degrees and a bishop moves like a rook. Counting rooks instead added fourteen terms to seven sequences in the OEIS.">
+<link rel="canonical" href="https://leo-y-zhang.github.io/PersonalWebsite/bishops.html">
+<meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1420" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="avatar.png">
+<link rel="preload" href="fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Turn the board 45 degrees · Leo Y. Zhang">
+<meta property="og:description" content="Turn a board by 45 degrees and a bishop moves like a rook. Counting rooks instead added fourteen terms to seven sequences in the OEIS.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://leo-y-zhang.github.io/PersonalWebsite/bishops.html">
+<meta property="og:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leo Y. Zhang: combinatorics, game engines and software">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Turn the board 45 degrees · Leo Y. Zhang">
+<meta name="twitter:description" content="Turn a board by 45 degrees and a bishop moves like a rook. Counting rooks instead added fourteen terms to seven sequences in the OEIS.">
+<meta name="twitter:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="identity" href="./"><img class="mark" src="favicon.svg" width="40" height="40" alt=""><span>Leo Y. Zhang</span></a>
+  <nav aria-label="Main navigation">
+    <a href="index.html#work">Work</a> <a href="index.html#mathematics">Mathematics</a> <a href="index.html#try-it">Try it</a> <a href="index.html#index">Index</a> <a href="security.html">Security</a> <a href="index.html#competitions">Competitions</a> <a href="index.html#about">About</a> <a href="index.html#contact">Contact</a> <a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a>
+  </nav>
+</header>
+<main id="main">
+<div class="page-intro"><h1>Turn the board 45 degrees</h1><p class="deck">The OEIS wanted more terms of seven sequences about bishops. A bishop on a turned board moves like a rook, and that is enough to count <span data-n="A291595.11 int">3,399,478,196,199,024,539</span> sets of squares without looking at them one by one.</p></div>
+
+<section class="catalogue-section" id="question" aria-labelledby="question-h"><h2 id="question-h">The question</h2><div class="section-content">
+  <p>Choose some squares of a board. Call the choice <em>connected</em> if a bishop can travel between any two of the chosen squares and land only on chosen ones. It may slide over the others. How many connected choices does a board have?</p>
+  <p>For boards of side 1 to 5 there are <span data-n="A291595.1 int">1</span>, <span data-n="A291595.2 int">6</span>, <span data-n="A291595.3 int">35</span>, <span data-n="A291595.4 int">336</span> and <span data-n="A291595.5 int">8,095</span>. This is sequence <a href="https://oeis.org/A291595">A291595</a> in the On-Line Encyclopedia of Integer Sequences (OEIS). Eric W. Weisstein added it in 2017, Andrew Howroyd took it to side <span data-n="before.A291595 int">9</span>, and it was marked as needing more terms.</p>
+  <p>Trying every choice is hopeless. A board of side 11 has 121 squares, each in or out, and 2<sup>121</sup> is a number of 37 digits. One saving comes free: a bishop never leaves its colour, so the black and the white squares can be counted separately and added. That still leaves <span data-n="squares.11 int">61</span> black squares. At a billion choices a second, they alone would take 73 years.</p>
+</div></section>
+
+<section class="catalogue-section" id="turn" aria-labelledby="turn-h"><h2 id="turn-h">The turn</h2><div class="section-content">
+  <p>Every black square lies on two black diagonals, one in each direction. Number the black diagonals in each direction, and use the two numbers as the square&rsquo;s new column and row. Squares that shared a diagonal now share a column or a row. The bishop has become a rook, on a board shaped like a diamond.</p>
+  <figure class="turned">
+    <div class="boards"><!-- boards --><svg viewBox="-.02 -.02 5.04 5.04" role="img" aria-label="A bishop on square 5 of a 5 by 5 board. One diagonal through it holds squares 3, 5, 7, 9 and 11, the other 2, 5 and 8."><rect class="light" x="1" y="0" width="1" height="1"/><rect class="light" x="3" y="0" width="1" height="1"/><rect class="light" x="0" y="1" width="1" height="1"/><rect class="light" x="2" y="1" width="1" height="1"/><rect class="light" x="4" y="1" width="1" height="1"/><rect class="light" x="1" y="2" width="1" height="1"/><rect class="light" x="3" y="2" width="1" height="1"/><rect class="light" x="0" y="3" width="1" height="1"/><rect class="light" x="2" y="3" width="1" height="1"/><rect class="light" x="4" y="3" width="1" height="1"/><rect class="light" x="1" y="4" width="1" height="1"/><rect class="light" x="3" y="4" width="1" height="1"/><rect class="dark" x="0" y="0" width="1" height="1"/><text x="0.5" y="0.63">1</text><rect class="two" x="2" y="0" width="1" height="1"/><text x="2.5" y="0.63">2</text><rect class="one" x="4" y="0" width="1" height="1"/><text x="4.5" y="0.63">3</text><rect class="dark" x="1" y="1" width="1" height="1"/><text x="1.5" y="1.63">4</text><rect class="home" x="3" y="1" width="1" height="1"/><path transform="translate(3.5 1.5)" d="M-.27 .33h.54v.07h-.54zM-.17 .28C-.1 .1-.2 0 0-.27.2 0 .1 .1 .17 .28zM.055-.33a.055.055 0 1 1-.11 0 .055.055 0 1 1 .11 0"/><rect class="dark" x="0" y="2" width="1" height="1"/><text x="0.5" y="2.63">6</text><rect class="one" x="2" y="2" width="1" height="1"/><text x="2.5" y="2.63">7</text><rect class="two" x="4" y="2" width="1" height="1"/><text x="4.5" y="2.63">8</text><rect class="one" x="1" y="3" width="1" height="1"/><text x="1.5" y="3.63">9</text><rect class="dark" x="3" y="3" width="1" height="1"/><text x="3.5" y="3.63">10</text><rect class="one" x="0" y="4" width="1" height="1"/><text x="0.5" y="4.63">11</text><rect class="dark" x="2" y="4" width="1" height="1"/><text x="2.5" y="4.63">12</text><rect class="dark" x="4" y="4" width="1" height="1"/><text x="4.5" y="4.63">13</text></svg><svg viewBox="-.02 -.02 5.04 5.04" role="img" aria-label="The same squares turned. A rook on square 5: squares 3, 5, 7, 9 and 11 are now its column, and 2, 5 and 8 its row."><rect class="dark" x="0" y="2" width="1" height="1"/><text x="0.5" y="2.63">1</text><rect class="two" x="1" y="1" width="1" height="1"/><text x="1.5" y="1.63">2</text><rect class="one" x="2" y="0" width="1" height="1"/><text x="2.5" y="0.63">3</text><rect class="dark" x="1" y="2" width="1" height="1"/><text x="1.5" y="2.63">4</text><rect class="home" x="2" y="1" width="1" height="1"/><path transform="translate(2.5 1.5)" d="M-.27 .33h.54v.07h-.54zM-.16 .28l.03-.38h.26l.03 .38zM-.2-.14v-.2h.1v.07h.05v-.07h.1v.07h.05v-.07h.1v.2z"/><rect class="dark" x="1" y="3" width="1" height="1"/><text x="1.5" y="3.63">6</text><rect class="one" x="2" y="2" width="1" height="1"/><text x="2.5" y="2.63">7</text><rect class="two" x="3" y="1" width="1" height="1"/><text x="3.5" y="1.63">8</text><rect class="one" x="2" y="3" width="1" height="1"/><text x="2.5" y="3.63">9</text><rect class="dark" x="3" y="2" width="1" height="1"/><text x="3.5" y="2.63">10</text><rect class="one" x="2" y="4" width="1" height="1"/><text x="2.5" y="4.63">11</text><rect class="dark" x="3" y="3" width="1" height="1"/><text x="3.5" y="3.63">12</text><rect class="dark" x="4" y="2" width="1" height="1"/><text x="4.5" y="2.63">13</text></svg><!-- /boards --></div>
+    <figcaption>The 13 black squares of a 5 by 5 board, before and after. The bishop&rsquo;s two diagonals become the rook&rsquo;s column and row.</figcaption>
+  </figure>
+</div></section>
+
+<section class="catalogue-section" id="hand" aria-labelledby="hand-h"><h2 id="hand-h">Small enough to do by hand</h2><div class="section-content">
+  <p>The five black squares of a 3 by 3 board turn into a plus sign: a centre, one line across and one line down. There are <span data-n="choices.3 int">32</span> choices.</p>
+  <figure class="choices">
+    <h3>With the centre: 16, all connected</h3>
+    <div class="signs"><!-- with --><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect class="in" x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><!-- /with --></div>
+    <h3>On one line only: 6, all connected</h3>
+    <div class="signs"><!-- line --><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><!-- /line --></div>
+    <h3>The rest: 10, not connected</h3>
+    <div class="signs apart"><!-- none --><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><svg viewBox="0 0 3 3" aria-hidden="true"><rect class="in" x="0.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="0.08" width=".84" height=".84"/><rect x="1.08" y="1.08" width=".84" height=".84"/><rect class="in" x="1.08" y="2.08" width=".84" height=".84"/><rect class="in" x="2.08" y="1.08" width=".84" height=".84"/></svg><!-- /none --></div>
+    <figcaption>All <span data-n="choices.3 int">32</span> choices, chosen squares filled.</figcaption>
+  </figure>
+  <p>Every square shares a line with the centre, so any choice that includes it is connected. Without the centre nothing joins the two lines, so a choice has to stay on one of them. That makes <span data-n="A290719.3 int">22</span> connected choices, the third term of <a href="https://oeis.org/A290719">A290719</a>. The empty choice does not count.</p>
+</div></section>
+
+<section class="catalogue-section" id="sweep" aria-labelledby="sweep-h"><h2 id="sweep-h">Counting many at once</h2><div class="section-content">
+  <p>The turn changes what has to be remembered. For a rook, all the chosen squares in one column are joined to each other, and so are all those in one row. So think of a chosen square as a link between its column and its row. A choice is connected exactly when its links join up all the columns and rows it uses.</p>
+  <p>My program goes through the columns from left to right and forgets the squares. For each row it remembers only whether the row has been used, and which other used rows it is already joined to. Choices that agree on this have the same future, so they travel on together, as one group with a count. If the sweep has passed some rows for good and they are still cut off from the rest, the group is dropped, because it can never become connected.</p>
+  <div class="table-scroll" role="region" aria-label="Choices and groups by board" tabindex="0"><table class="growth">
+    <caption>Black squares only. The largest board took <span data-n="secs.black.11 mins">27</span> minutes.</caption>
+    <thead><tr><th scope="col">Side</th><th scope="col">Choices</th><th scope="col">Groups held at once</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">3</th><td><span data-n="choices.3 int">32</span></td><td><span data-n="states.black.3 int">10</span></td></tr>
+      <tr><th scope="row">5</th><td><span data-n="choices.5 int">8,192</span></td><td><span data-n="states.black.5 int">101</span></td></tr>
+      <tr><th scope="row">7</th><td><span data-n="choices.7 int">33,554,432</span></td><td><span data-n="states.black.7 int">1,596</span></td></tr>
+      <tr><th scope="row">9</th><td><span data-n="choices.9 int">2,199,023,255,552</span></td><td><span data-n="states.black.9 int">39,955</span></td></tr>
+      <tr><th scope="row">11</th><td><span data-n="choices.11 int">2,305,843,009,213,693,952</span></td><td><span data-n="states.black.11 int">1,343,614</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>The last column also shows where the method stops. It grows about tenfold from side 3 to 5, and about 34-fold from 9 to 11. Side 13 was out of reach of my machine. The method was worth one to three more terms a sequence, not twenty.</p>
+</div></section>
+
+<section class="catalogue-section" id="terms" aria-labelledby="terms-h"><h2 id="terms-h">Fourteen terms</h2><div class="section-content">
+  <div class="table-scroll" role="region" aria-label="The new terms" tabindex="0"><table class="terms">
+    <caption>Accepted by the OEIS between 13 and 15 August 2026.</caption>
+    <thead><tr><th scope="col">Sequence</th><th scope="col">Board</th><th scope="col">New terms</th></tr></thead>
+    <tbody>
+      <tr><th scope="rowgroup" colspan="3">Connected choices</th></tr>
+      <tr><th scope="row"><a href="https://oeis.org/A290719">A290719</a></th><td>black squares</td><td>a(10) = <span data-n="A290719.10 int">1,090,550,900,687,379</span><br>a(11) = <span data-n="A290719.11 int">2,265,142,469,367,980,614</span></td></tr>
+      <tr><th scope="row"><a href="https://oeis.org/A290769">A290769</a></th><td>white squares</td><td>a(10) = <span data-n="A290769.10 int">1,090,550,900,687,379</span><br>a(11) = <span data-n="A290769.11 int">1,134,335,726,831,043,925</span></td></tr>
+      <tr><th scope="row"><a href="https://oeis.org/A291595">A291595</a></th><td>whole board</td><td>a(10) = <span data-n="A291595.10 int">2,181,101,801,374,758</span><br>a(11) = <span data-n="A291595.11 int">3,399,478,196,199,024,539</span></td></tr>
+      <tr><th scope="row"><a href="https://oeis.org/A290783">A290783</a></th><td>triangle of hexagons</td><td>a(10) = <span data-n="A290783.10 int">35,157,891,412,269,342</span></td></tr>
+    </tbody>
+    <tbody>
+      <tr><th scope="rowgroup" colspan="3">Connected choices that also reach every square</th></tr>
+      <tr><th scope="row"><a href="https://oeis.org/A289145">A289145</a></th><td>black squares</td><td>a(9) = <span data-n="A289145.9 int">2,014,079,802,496</span><br>a(10) = <span data-n="A289145.10 int">1,073,633,875,253,120</span></td></tr>
+      <tr><th scope="row"><a href="https://oeis.org/A289169">A289169</a></th><td>white squares</td><td>a(9) = <span data-n="A289169.9 int">1,011,850,062,768</span><br>a(10) = <span data-n="A289169.10 int">1,073,633,875,253,120</span></td></tr>
+      <tr><th scope="row"><a href="https://oeis.org/A381795">A381795</a></th><td>triangle of hexagons</td><td>a(8) = <span data-n="A381795.8 int">60,874,901,280</span><br>a(9) = <span data-n="A381795.9 int">32,870,948,178,528</span><br>a(10) = <span data-n="A381795.10 int">34,698,803,291,940,384</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>A choice reaches a square if the square is chosen, or is one bishop&rsquo;s move from a chosen one. On the triangle of hexagons a bishop moves along two of the three directions, and no turn is needed: it moves like a rook from the start.</p>
+</div></section>
+
+<section class="catalogue-section" id="trust" aria-labelledby="trust-h"><h2 id="trust-h">Why I believe them</h2><div class="section-content">
+  <p>Nobody can check numbers like these by hand, so I looked for ways in which a wrong program would give itself away.</p>
+  <ul>
+    <li>It gives every term that was already published, for all seven sequences.</li>
+    <li>On boards up to 6 by 6 it agrees with trying every choice.</li>
+    <li>A second method gives the same value for 11 of the 14 terms. For each set of columns and rows it counts the choices that use exactly those, and takes away the ones that fall apart. On the largest black board it needed <span data-n="second.black.11 hours">8</span> hours.</li>
+    <li>The other three follow from those 11. On a board of even side, the black squares are the mirror image of the white ones; and the whole board is black plus white.</li>
+  </ul>
+  <p>That is strong evidence. It is not a proof.</p>
+</div></section>
+
+<section class="catalogue-section" id="lost" aria-labelledby="lost-h"><h2 id="lost-h">A day lost</h2><div class="section-content">
+  <p>I also counted the choices that reach every square without having to be connected, up to side 21. Then I found that the OEIS already had them up to side 50. An entry shows only the first few terms; the rest sit in a linked file, which I had not opened for these sequences. My values agreed with the ones in the file, but none of them was new. A script now reads that file before I call any term new.</p>
+</div></section>
+
+<section class="catalogue-section" id="check" aria-labelledby="check-h"><h2 id="check-h">Check it</h2><div class="section-content">
+  <p>This tries every choice on the black squares, with nothing clever in it. It prints the first five terms of <a href="https://oeis.org/A290719">A290719</a>: <span data-n="A290719.1 int">1</span>, <span data-n="A290719.2 int">3</span>, <span data-n="A290719.3 int">22</span>, <span data-n="A290719.4 int">168</span> and <span data-n="A290719.5 int">5,251</span>.</p>
+  <pre class="run" tabindex="0"><code>from itertools import combinations
+
+def connected(squares):
+    found, queue = set(), [squares[0]]
+    while queue:
+        r, c = queue.pop()
+        if (r, c) not in found:
+            found.add((r, c))
+            queue += [s for s in squares if sum(s) == r + c or s[0] - s[1] == r - c]
+    return len(found) == len(squares)
+
+for n in range(1, 6):
+    black = [(r, c) for r in range(n) for c in range(n) if (r + c) % 2 == 0]
+    print(sum(connected(s) for k in range(1, len(black) + 1) for s in combinations(black, k)))</code></pre>
+  <p>Both fast methods, their tests and the longer write-up are in <a href="https://github.com/Leo-Y-Zhang/GraphRecords">GraphRecords</a>. A test in this site&rsquo;s repository compares the figures quoted here, and both drawings, with that work and with the definitions.</p>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 22 December 2026.</p>
+  <p><a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a></p>
+</footer>
+</body>
+</html>

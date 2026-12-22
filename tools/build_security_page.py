@@ -39,7 +39,8 @@ INTRO = ("Security from both sides: how attacks work, and how well the defences 
          "hold up. The first piece is a registered study of four free prompt-injection detectors: "
          "two flagged every ordinary email and web page they were shown, and hiding an attack "
          "inside a short document cut ProtectAI v2's detection from 91% to 39%. "
-         '<a href="https://github.com/Leo-Y-Zhang/PromptInjectionLab">Read the study</a>.')
+         '<a href="injection.html">Read the note</a>, or '
+         '<a href="https://github.com/Leo-Y-Zhang/PromptInjectionLab">the study itself</a>.')
 
 
 def refuse(path: Path, line: int, message: str) -> None:

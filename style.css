@@ -225,8 +225,9 @@ pre code, pre samp { font-size: 1em; }
 /* Commands are copied, not read: keep each one on its line and scroll instead of
    breaking a path in the middle. */
 pre.run { white-space: pre; overflow-wrap: normal; }
-.type-plate pre { padding: 0; border: 0; margin: 0; font-size: 0.95rem; letter-spacing: 0.02em; }
+.type-plate pre { padding: 0; border: 0; margin: 0; font-size: clamp(0.64rem, 3.2vw, 0.95rem); letter-spacing: 0.02em; }
 .type-plate .caption { margin: 0.65rem 0 0; }
+.type-plate em { font-style: normal; text-decoration: underline 2px var(--ochre); text-underline-offset: 0.3em; }
 table { border-collapse: collapse; width: 100%; font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
 caption { caption-side: bottom; padding-top: 0.7rem; }
 th, td { padding: 0.65rem 0.75rem 0.65rem 0; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; }
@@ -336,3 +337,100 @@ details.bibtex pre { margin-top: 0.5rem; white-space: pre; overflow-wrap: normal
 .security-page h4 { margin-top: 1.75rem; }
 .security-page h5 { margin: 1.25rem 0 0.75rem; font-size: 1.125rem; font-weight: 500; line-height: 1.15; }
 .security-page ol { padding-left: 1.2rem; margin: 0 0 1.5rem; max-width: 66ch; }
+
+/* A dot chart: two marks on one track, their values in words beside it. */
+.dots { margin: 0 0 1.75rem; }
+.dot-row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) 8.5rem;
+  gap: 1.25rem;
+  align-items: center;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.dot-name { font-weight: 500; }
+.dot-value { font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
+.dot-track { position: relative; height: 1rem; }
+.dot-track::before, .dot-track::after { content: ""; position: absolute; top: 50%; }
+.dot-track::before { inset-inline: 0; border-top: 1px solid var(--hairline); }
+.dot-track::after {
+  left: calc(var(--from) * 1%);
+  width: calc((var(--to) - var(--from)) * 1%);
+  border-top: 2px solid var(--slate);
+  transform: translateY(-50%);
+}
+.dot-track i, .key { display: block; width: 0.85rem; height: 0.85rem; border-radius: 50%; }
+.dot-track i { position: absolute; z-index: 1; top: 50%; left: calc(var(--v) * 1%); transform: translate(-50%, -50%); }
+.dots .alone { background: var(--navy); }
+.dots .inside { background: var(--paper); border: 3px solid var(--ochre); }
+.key { display: inline-block; margin-left: 0.35rem; vertical-align: -0.05em; }
+.dot-axis { border-bottom: 0; padding-block: 0.3rem 0; color: var(--slate); font-size: 0.85rem; font-variant-numeric: lining-nums tabular-nums; }
+.dot-ticks { display: flex; justify-content: space-between; margin-inline: -1rem; }
+.dot-ticks span { width: 2rem; text-align: center; }
+/* A small puzzle: numbered rules, the lists of guests, and steps that force one another. */
+.rules { max-width: 66ch; margin: 0 0 1.5rem; padding-left: 1.6rem; }
+.rules li { margin-bottom: 0.35rem; }
+.rules li::marker { font-variant-numeric: lining-nums; color: var(--slate); }
+.lists { max-width: 26rem; }
+.lists td span { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1.5px solid var(--slate); vertical-align: -0.05em; }
+.lists .comes { background: var(--navy); border-color: var(--navy); }
+.lists th:last-child, .lists td:last-child { width: 40%; }
+.chain { list-style: none; max-width: 30rem; margin: 0 0 1.5rem; padding: 0; }
+.chain li { position: relative; display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: 0.45rem 0 0.45rem 1.5rem; }
+.chain li span { color: var(--slate); font-size: 1rem; white-space: nowrap; }
+.chain li::before { content: ""; position: absolute; left: 0; top: 1rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--navy); }
+.chain li:not(:last-child)::after { content: ""; position: absolute; left: 0.31rem; top: 1.7rem; bottom: -1rem; border-left: 1.5px solid var(--navy); }
+.chain li:last-child::before { background: var(--ochre); }
+/* Beside a project on the home page the chart has half the width: names above their tracks. */
+.work-visual .dots { margin-bottom: 0; }
+.work-visual .dot-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; }
+.work-visual .dot-track { grid-column: 1 / -1; grid-row: 2; margin-inline: 0.5rem; }
+.work-visual .dot-axis > span:first-child, .work-visual .dot-axis > span:last-child { display: none; }
+.work-visual .dot-ticks { grid-column: 1 / -1; margin-inline: -0.5rem; }
+/* A scatter plot: the drawing is an SVG that scales, the labels are text that does not. */
+.scatter { margin: 0 0 1.75rem; }
+.scatter-plot { position: relative; margin: 0.5rem 0 2.2rem 2.2rem; }
+.scatter svg { display: block; width: 100%; height: auto; overflow: visible; border: solid var(--hairline); border-width: 0 0 1px 1px; }
+.scatter circle { fill: var(--navy); fill-opacity: 0.55; }
+.scatter .intense { fill: var(--ochre); fill-opacity: 1; }
+.scatter path { fill: none; stroke: var(--slate); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.scatter .low { stroke-dasharray: 5 5; }
+.scatter-plot span { position: absolute; color: var(--slate); font-size: 0.85rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.scatter-plot .x { top: calc(100% + 0.55rem); left: calc(var(--at) / 56 * 100%); transform: translateX(-50%); }
+.scatter-plot .y { right: calc(100% + 0.55rem); bottom: calc(var(--at) / 36 * 100%); transform: translateY(50%); }
+.scatter-plot .same-label { left: 55%; bottom: 74%; font-style: italic; }
+.scatter-plot .low-label { right: 0; bottom: calc(5 / 36 * 100% + 0.35rem); }
+.scatter .key.alone { background: var(--navy); opacity: 0.7; }
+.scatter .key.intense { background: var(--ochre); }
+/* A board before and after a turn, and small boards with some squares chosen. */
+.turned, .choices { margin: 0 0 1.75rem; }
+.boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 5vw, 3rem); max-width: 37rem; }
+.boards svg, .signs svg { display: block; width: 100%; height: auto; }
+.boards rect { fill: var(--hairline); stroke: var(--paper); stroke-width: 0.05; }
+.boards .light { fill: none; stroke: var(--hairline); stroke-width: 0.02; }
+.boards .home { fill: var(--ink); }
+.boards .one { fill: var(--navy); }
+.boards .two { fill: var(--ochre); }
+.boards text { font-size: 0.37px; text-anchor: middle; fill: var(--ink); font-variant-numeric: lining-nums; }
+.boards .one + text { fill: var(--paper); }
+.boards .two + text { fill: #121A2B; }
+.boards path { fill: var(--paper); }
+.choices h3 { font-size: 1.125rem; margin: 1.4rem 0 0.7rem; }
+.signs { display: grid; grid-template-columns: repeat(8, minmax(0, 2.5rem)); gap: 0.9rem clamp(0.5rem, 2.4vw, 1rem); }
+.signs rect { fill: none; stroke: var(--slate); stroke-width: 0.05; }
+.signs .in { fill: var(--navy); stroke: var(--navy); }
+.apart .in { fill: var(--ochre); stroke: var(--ochre); }
+.growth { max-width: 36rem; }
+.growth td, .growth thead th + th { text-align: right; }
+.terms [scope="rowgroup"] { padding-top: 1.6rem; font-style: italic; color: var(--slate); }
+@media (max-width: 700px) {
+  .dot-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; }
+  .dot-track { grid-column: 1 / -1; grid-row: 2; margin-inline: 0.5rem; }
+  .dot-axis > span:first-child, .dot-axis > span:last-child { display: none; }
+  .dot-ticks { grid-column: 1 / -1; margin-inline: -0.5rem; }
+  .table-scroll .wide { min-width: 31rem; font-size: 0.95rem; }
+}
+@media print {
+  .dots .alone, .lists .comes, .chain li::before { background: #222; print-color-adjust: exact; }
+  .dots { break-inside: avoid; }
+}

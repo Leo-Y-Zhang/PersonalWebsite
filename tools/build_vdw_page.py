@@ -116,6 +116,22 @@ def load_family(seq: str, snapshots: Path, mathrecords: Path) -> dict:
             "credits": credits}
 
 
+
+# Listed values known to be wrong while the OEIS correction waits for review. The note is
+# printed only while the OEIS still lists that value, so it goes away by itself.
+PENDING = {
+    ("A217005", 27): (65, (
+        'correction pending at the OEIS: Alexander Wagner <a href="https://oeis.org/history?seq=A217005">'
+        'posted a valid colouring of 1 to 65</a> on 5 December 2026, so the value is at least 66, and '
+        'Ochocki’s <a href="https://doi.org/10.5281/zenodo.25287935">corrected preprint</a> gives 66')),
+}
+
+
+def pending_note(seq: str, j: int, val: int) -> str:
+    listed, note = PENDING.get((seq, j), (None, ""))
+    return f"; {note}" if listed == val else ""
+
+
 def family_html(fam: dict, owner_idx: int, cert: str, mathrecords: Path,
                 as_of: str) -> str:
     seq, offset = fam["seq"], fam["offset"]
@@ -155,7 +171,7 @@ def family_html(fam: dict, owner_idx: int, cert: str, mathrecords: Path,
                 f'      <tr>\n'
                 f'        <th scope="row" class="m">a({j})</th>\n'
                 f'        <td class="m">{val}</td>\n'
-                f'        <td>{credit}</td>\n'
+                f'        <td>{credit}{pending_note(seq, j, val)}</td>\n'
                 f'      </tr>')
     name = html.escape(fam["name"], quote=False).replace("...", "&hellip;")
     # The OEIS name arrives in ASCII maths; render the subscripts properly.
@@ -229,17 +245,18 @@ def build(mathrecords: Path, snapshots: Path, out: Path) -> None:
   maintained by Tanbir Ahmed, whose computations produced many of the values
   below; his pages have since gone offline. This page is a verifiable
   successor for the five mixed families I work on: <strong>every term</strong>
-  the OEIS records, credited as the OEIS credits it; <strong>every term I
-  added</strong> with a certificate you can check yourself; and <strong>every
-  claim labelled by the kind of evidence behind it</strong>.</p>
+  the OEIS records, credited as the OEIS credits it; <strong>every lower
+  bound I added</strong> with a certificate you can check yourself; and
+  <strong>every claim labelled by the kind of evidence behind it</strong>.</p>
   <ul class="halves">
     <li><strong>Lower bounds are certificates.</strong> Each term I added links a
     witness colouring; checking it needs the definition and nothing else.</li>
     <li><strong>Upper bounds are labelled by their evidence.</strong> The
-    refutations behind those five terms have been reduced to formally checked
-    proof objects: 23,851 per-cube DRAT proofs across the five families, each
-    replayed to <samp>s&nbsp;VERIFIED</samp> by drat-trim, plus a checked proof
-    for each family that its cube set is exhaustive.</li>
+    refutations behind those five terms were reduced to 23,851 DRAT proofs, one
+    for each case of the search, each checked to <samp>s&nbsp;VERIFIED</samp> by
+    drat-trim, plus a checked proof for each family that its cases leave nothing
+    out. The proofs were deleted after checking. CI re-checks the stored records;
+    a full replay takes about 180 CPU-hours.</li>
   </ul>
   <p>Each term is credited as its OEIS entry credits it: the entry’s author
   for its original terms, and the EXTENSIONS line for each term added later.

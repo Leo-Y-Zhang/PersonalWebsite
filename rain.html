@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rain the weather grid misses · Leo Y. Zhang</title>
+<meta name="description" content="Over five years around London, when a rain gauge measured at least 20 mm in an hour, the public weather grid showed under 5 mm in 12 cases out of 14.">
+<link rel="canonical" href="https://leo-y-zhang.github.io/PersonalWebsite/rain.html">
+<meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1420" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="avatar.png">
+<link rel="preload" href="fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="The rain the weather grid misses · Leo Y. Zhang">
+<meta property="og:description" content="Over five years around London, when a rain gauge measured at least 20 mm in an hour, the public weather grid showed under 5 mm in 12 cases out of 14.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://leo-y-zhang.github.io/PersonalWebsite/rain.html">
+<meta property="og:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leo Y. Zhang: combinatorics, game engines and software">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The rain the weather grid misses · Leo Y. Zhang">
+<meta name="twitter:description" content="Over five years around London, when a rain gauge measured at least 20 mm in an hour, the public weather grid showed under 5 mm in 12 cases out of 14.">
+<meta name="twitter:image" content="https://leo-y-zhang.github.io/PersonalWebsite/assets/og.png">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="identity" href="./"><img class="mark" src="favicon.svg" width="40" height="40" alt=""><span>Leo Y. Zhang</span></a>
+  <nav aria-label="Main navigation">
+    <a href="index.html#work">Work</a> <a href="index.html#mathematics">Mathematics</a> <a href="index.html#try-it">Try it</a> <a href="index.html#index">Index</a> <a href="security.html">Security</a> <a href="index.html#competitions">Competitions</a> <a href="index.html#about">About</a> <a href="index.html#contact">Contact</a> <a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a>
+  </nav>
+</header>
+<main id="main">
+<div class="page-intro"><h1>The rain the weather grid misses</h1><p class="deck">Free weather data comes on a grid whose cells are several kilometres wide. Over five years around London, when a rain gauge measured a really intense hour, the grid showed under 5 mm in <span data-n="headline.k int">12</span> cases out of <span data-n="headline.n int">14</span>.</p></div>
+
+<section class="catalogue-section" id="july" aria-labelledby="july-h"><h2 id="july-h">One hour in July</h2><div class="section-content">
+  <p>On 12 July 2021 London had flash floods. Between 4 and 5 pm the Environment Agency&rsquo;s gauge at Putney Heath measured <span data-n="putney.gauge_mm mm">31.29</span> mm of rain. The public weather grid showed <span data-n="putney.grid_mm mm">1.0</span> mm for the cell the gauge stands in.</p>
+  <p>I found that while testing <a href="https://github.com/Leo-Y-Zhang/ClimateMesh">ClimateMesh</a>, the flood and heat warning system a teammate and I are building, and it was tempting to stop there. But one hour proves little, and I had already got this one slightly wrong. My first version joined the gauge&rsquo;s quarter-hours to the grid&rsquo;s hours one step out and said 33.24 mm. So I turned the story into a question that could have gone the other way.</p>
+</div></section>
+
+<section class="catalogue-section" id="question" aria-labelledby="question-h"><h2 id="question-h">The question, fixed first</h2><div class="section-content">
+  <p>When a gauge measures at least 20 mm in an hour, how often does the grid show less than 5 mm for the same hour and place? And, so that the answer could not be one-sided, how often does the grid show heavy rain while the gauge stays almost dry?</p>
+  <p>The gauges, the period, the thresholds and the extra checks were <a href="https://github.com/Leo-Y-Zhang/ClimateMesh/blob/main/docs/rain_gap_protocol.md">written down and pushed</a> first. Apart from the July storm above, none of the rainfall they would be scored on had been downloaded yet.</p>
+  <ul>
+    <li><strong><span data-n="gauges int">33</span> gauges</strong>, every one within 25 km of central London for which the Environment Agency publishes quarter-hour readings.</li>
+    <li><strong>Five years</strong>, 2021 to 2025: <span data-n="hours int">43,824</span> hours.</li>
+    <li><strong>The grid</strong> is the European weather centre&rsquo;s 9 km model (ECMWF IFS), taken from Open-Meteo.</li>
+    <li><strong><span data-n="primary.ifs9.gauge_hours int">1,029,485</span> gauge-hours</strong>: those whose four quarter-hour readings are all marked Good.</li>
+  </ul>
+</div></section>
+
+<section class="catalogue-section" id="answer" aria-labelledby="answer-h"><h2 id="answer-h">The answer</h2><div class="section-content">
+  <figure class="scatter">
+    <div class="scatter-plot">
+      <svg viewBox="0 0 560 360" role="img" aria-label="Each dot is one hour in which a gauge measured at least 10 mm. Gauge readings run from 10 to 53 mm; the grid never shows more than 9.1 mm for the same hour, so every dot lies far below the line on which the two would agree."><path class="same" d="M0 360 360 0"/><path class="low" d="M0 310H560"/><!-- hours --><circle cx="100.0" cy="360.0" r="5"/><circle cx="100.0" cy="360.0" r="5"/><circle cx="100.0" cy="360.0" r="5"/><circle cx="100.0" cy="359.0" r="5"/><circle cx="100.0" cy="359.0" r="5"/><circle cx="100.0" cy="357.0" r="5"/><circle cx="100.0" cy="357.0" r="5"/><circle cx="100.0" cy="351.0" r="5"/><circle cx="100.0" cy="337.0" r="5"/><circle cx="100.0" cy="336.0" r="5"/><circle cx="100.0" cy="306.0" r="5"/><circle cx="100.0" cy="306.0" r="5"/><circle cx="100.1" cy="355.0" r="5"/><circle cx="100.2" cy="359.0" r="5"/><circle cx="100.3" cy="357.0" r="5"/><circle cx="100.3" cy="353.0" r="5"/><circle cx="100.5" cy="342.0" r="5"/><circle cx="100.6" cy="359.0" r="5"/><circle cx="101.0" cy="335.0" r="5"/><circle cx="101.9" cy="337.0" r="5"/><circle cx="102.0" cy="360.0" r="5"/><circle cx="102.0" cy="360.0" r="5"/><circle cx="102.0" cy="360.0" r="5"/><circle cx="102.0" cy="355.0" r="5"/><circle cx="102.2" cy="353.0" r="5"/><circle cx="102.7" cy="343.0" r="5"/><circle cx="102.7" cy="325.0" r="5"/><circle cx="103.1" cy="357.0" r="5"/><circle cx="104.0" cy="360.0" r="5"/><circle cx="104.0" cy="359.0" r="5"/><circle cx="104.0" cy="358.0" r="5"/><circle cx="104.0" cy="334.0" r="5"/><circle cx="104.0" cy="333.0" r="5"/><circle cx="104.0" cy="329.0" r="5"/><circle cx="104.0" cy="296.0" r="5"/><circle cx="104.3" cy="302.0" r="5"/><circle cx="104.6" cy="310.0" r="5"/><circle cx="105.4" cy="336.0" r="5"/><circle cx="105.9" cy="358.0" r="5"/><circle cx="106.0" cy="360.0" r="5"/><circle cx="106.0" cy="354.0" r="5"/><circle cx="106.5" cy="348.0" r="5"/><circle cx="108.0" cy="360.0" r="5"/><circle cx="108.0" cy="355.0" r="5"/><circle cx="108.0" cy="352.0" r="5"/><circle cx="108.0" cy="345.0" r="5"/><circle cx="108.3" cy="352.0" r="5"/><circle cx="109.0" cy="332.0" r="5"/><circle cx="109.4" cy="334.0" r="5"/><circle cx="110.0" cy="355.0" r="5"/><circle cx="110.0" cy="349.0" r="5"/><circle cx="110.6" cy="345.0" r="5"/><circle cx="111.6" cy="359.0" r="5"/><circle cx="112.0" cy="360.0" r="5"/><circle cx="112.0" cy="359.0" r="5"/><circle cx="112.0" cy="354.0" r="5"/><circle cx="112.0" cy="346.0" r="5"/><circle cx="112.0" cy="317.0" r="5"/><circle cx="112.9" cy="359.0" r="5"/><circle cx="113.3" cy="360.0" r="5"/><circle cx="113.5" cy="359.0" r="5"/><circle cx="113.7" cy="335.0" r="5"/><circle cx="114.0" cy="360.0" r="5"/><circle cx="114.0" cy="359.0" r="5"/><circle cx="114.0" cy="357.0" r="5"/><circle cx="114.0" cy="356.0" r="5"/><circle cx="114.0" cy="354.0" r="5"/><circle cx="114.0" cy="311.0" r="5"/><circle cx="114.0" cy="310.0" r="5"/><circle cx="114.3" cy="273.0" r="5"/><circle cx="115.1" cy="340.0" r="5"/><circle cx="115.6" cy="336.0" r="5"/><circle cx="115.7" cy="338.0" r="5"/><circle cx="115.7" cy="332.0" r="5"/><circle cx="116.0" cy="326.0" r="5"/><circle cx="116.0" cy="296.0" r="5"/><circle cx="116.0" cy="293.0" r="5"/><circle cx="116.2" cy="336.0" r="5"/><circle cx="116.6" cy="360.0" r="5"/><circle cx="117.6" cy="349.0" r="5"/><circle cx="117.8" cy="347.0" r="5"/><circle cx="117.9" cy="351.0" r="5"/><circle cx="118.0" cy="355.0" r="5"/><circle cx="118.0" cy="350.0" r="5"/><circle cx="118.0" cy="346.0" r="5"/><circle cx="118.0" cy="299.0" r="5"/><circle cx="118.2" cy="358.0" r="5"/><circle cx="118.3" cy="343.0" r="5"/><circle cx="119.4" cy="357.0" r="5"/><circle cx="119.7" cy="351.0" r="5"/><circle cx="120.0" cy="360.0" r="5"/><circle cx="120.0" cy="359.0" r="5"/><circle cx="120.0" cy="335.0" r="5"/><circle cx="121.1" cy="359.0" r="5"/><circle cx="121.5" cy="358.0" r="5"/><circle cx="122.0" cy="359.0" r="5"/><circle cx="122.0" cy="329.0" r="5"/><circle cx="122.2" cy="349.0" r="5"/><circle cx="122.6" cy="355.0" r="5"/><circle cx="123.2" cy="348.0" r="5"/><circle cx="123.6" cy="359.0" r="5"/><circle cx="124.0" cy="344.0" r="5"/><circle cx="124.0" cy="343.0" r="5"/><circle cx="124.0" cy="333.0" r="5"/><circle cx="124.0" cy="333.0" r="5"/><circle cx="124.0" cy="317.0" r="5"/><circle cx="124.0" cy="297.0" r="5"/><circle cx="124.0" cy="269.0" r="5"/><circle cx="124.2" cy="347.0" r="5"/><circle cx="126.0" cy="337.0" r="5"/><circle cx="126.0" cy="334.0" r="5"/><circle cx="126.4" cy="353.0" r="5"/><circle cx="126.6" cy="349.0" r="5"/><circle cx="127.8" cy="351.0" r="5"/><circle cx="128.0" cy="359.0" r="5"/><circle cx="128.5" cy="358.0" r="5"/><circle cx="129.5" cy="341.0" r="5"/><circle cx="130.0" cy="360.0" r="5"/><circle cx="130.1" cy="350.0" r="5"/><circle cx="131.6" cy="289.0" r="5"/><circle cx="132.0" cy="353.0" r="5"/><circle cx="132.0" cy="352.0" r="5"/><circle cx="133.7" cy="359.0" r="5"/><circle cx="133.9" cy="336.0" r="5"/><circle cx="134.0" cy="300.0" r="5"/><circle cx="135.3" cy="282.0" r="5"/><circle cx="136.0" cy="360.0" r="5"/><circle cx="136.0" cy="354.0" r="5"/><circle cx="136.0" cy="337.0" r="5"/><circle cx="138.0" cy="357.0" r="5"/><circle cx="138.0" cy="345.0" r="5"/><circle cx="139.5" cy="360.0" r="5"/><circle cx="140.9" cy="339.0" r="5"/><circle cx="141.7" cy="358.0" r="5"/><circle cx="141.9" cy="285.0" r="5"/><circle cx="142.0" cy="359.0" r="5"/><circle cx="142.0" cy="312.0" r="5"/><circle cx="143.5" cy="351.0" r="5"/><circle cx="145.9" cy="339.0" r="5"/><circle cx="146.0" cy="329.0" r="5"/><circle cx="147.1" cy="343.0" r="5"/><circle cx="147.3" cy="343.0" r="5"/><circle cx="149.6" cy="353.0" r="5"/><circle cx="150.0" cy="360.0" r="5"/><circle cx="150.1" cy="360.0" r="5"/><circle cx="150.4" cy="308.0" r="5"/><circle cx="150.5" cy="356.0" r="5"/><circle cx="151.7" cy="301.0" r="5"/><circle cx="152.0" cy="343.0" r="5"/><circle cx="152.4" cy="360.0" r="5"/><circle cx="155.3" cy="358.0" r="5"/><circle cx="155.8" cy="345.0" r="5"/><circle cx="157.1" cy="301.0" r="5"/><circle cx="158.0" cy="357.0" r="5"/><circle cx="158.0" cy="357.0" r="5"/><circle cx="158.0" cy="357.0" r="5"/><circle cx="159.7" cy="348.0" r="5"/><circle cx="160.0" cy="358.0" r="5"/><circle cx="160.0" cy="353.0" r="5"/><circle cx="160.0" cy="344.0" r="5"/><circle cx="162.8" cy="360.0" r="5"/><circle cx="164.0" cy="360.0" r="5"/><circle cx="164.0" cy="290.0" r="5"/><circle cx="164.6" cy="322.0" r="5"/><circle cx="167.1" cy="341.0" r="5"/><circle cx="169.6" cy="317.0" r="5"/><circle cx="171.1" cy="358.0" r="5"/><circle cx="171.3" cy="360.0" r="5"/><circle cx="172.0" cy="357.0" r="5"/><circle cx="172.9" cy="344.0" r="5"/><circle cx="177.6" cy="336.0" r="5"/><circle cx="179.0" cy="360.0" r="5"/><circle cx="179.7" cy="350.0" r="5"/><circle cx="186.0" cy="357.0" r="5"/><circle cx="186.0" cy="343.0" r="5"/><circle cx="186.4" cy="329.0" r="5"/><circle cx="186.5" cy="336.0" r="5"/><circle cx="190.0" cy="282.0" r="5"/><circle cx="192.1" cy="360.0" r="5"/><circle cx="194.0" cy="298.0" r="5"/><circle class="intense" cx="202.8" cy="292.0" r="5"/><circle class="intense" cx="204.7" cy="340.0" r="5"/><circle class="intense" cx="206.4" cy="292.0" r="5"/><circle class="intense" cx="214.0" cy="335.0" r="5"/><circle class="intense" cx="225.0" cy="350.0" r="5"/><circle class="intense" cx="228.4" cy="357.0" r="5"/><circle class="intense" cx="230.0" cy="359.0" r="5"/><circle class="intense" cx="248.4" cy="360.0" r="5"/><circle class="intense" cx="258.0" cy="360.0" r="5"/><circle class="intense" cx="294.0" cy="359.0" r="5"/><circle class="intense" cx="312.9" cy="350.0" r="5"/><circle class="intense" cx="317.6" cy="332.0" r="5"/><circle class="intense" cx="356.8" cy="359.0" r="5"/><circle class="intense" cx="530.0" cy="360.0" r="5"/><!-- /hours --></svg>
+      <span class="x" style="--at:0">0</span><span class="x" style="--at:10">10</span><span class="x" style="--at:20">20</span><span class="x" style="--at:30">30</span><span class="x" style="--at:40">40</span><span class="x" style="--at:50">50</span><span class="y" style="--at:10">10</span><span class="y" style="--at:20">20</span><span class="y" style="--at:30">30</span>
+      <span class="same-label">if the two agreed</span><span class="low-label">5 mm</span>
+    </div>
+    <figcaption>Rain in the same hour, in mm: the gauge across, the grid up. <span class="key alone"></span> 10 mm or more at the gauge. <span class="key intense"></span> 20 mm or more.</figcaption>
+  </figure>
+  <p>There were <span data-n="headline.n int">14</span> hours of 20 mm or more, at <span data-n="headline.gauges int">11</span> gauges on <span data-n="headline.event_days int">8</span> days. In <span data-n="headline.k int">12</span> of them, <span data-n="headline.share pct">86%</span>, the grid showed under 5 mm. In the other two it showed <span data-n="primary.ifs9.thresholds.20.0.distributions.grid_mm.max mm">6.8</span> mm. Eight days is not many, so the 95% interval is wide: <span data-n="headline.interval.0 pct">56%</span> to <span data-n="headline.interval.1 pct">100%</span>. It does not rest on the storm I started from: without that day it is <span data-n="sensitivity.without-2021-07-12.headline.k int">10</span> of <span data-n="sensitivity.without-2021-07-12.headline.n int">12</span>.</p>
+  <div class="table-scroll" role="region" aria-label="Results by threshold" tabindex="0"><table>
+    <caption>Hours by what the gauge measured, and what the grid showed in the same hour.</caption>
+    <thead><tr><th scope="col">Gauge</th><th scope="col">Hours</th><th scope="col">Grid under 5 mm</th><th scope="col">Grid at least as high</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">10 mm or more</th><td><span data-n="primary.ifs9.thresholds.10.0.n int">194</span></td><td><span data-n="primary.ifs9.thresholds.10.0.grid_below_low.k int">170</span> (<span data-n="primary.ifs9.thresholds.10.0.grid_below_low.share pct">88%</span>)</td><td><span data-n="primary.ifs9.thresholds.10.0.grid_at_or_above_threshold.k int">0</span></td></tr>
+      <tr><th scope="row">20 mm or more</th><td><span data-n="primary.ifs9.thresholds.20.0.n int">14</span></td><td><span data-n="primary.ifs9.thresholds.20.0.grid_below_low.k int">12</span> (<span data-n="primary.ifs9.thresholds.20.0.grid_below_low.share pct">86%</span>)</td><td><span data-n="primary.ifs9.thresholds.20.0.grid_at_or_above_threshold.k int">0</span></td></tr>
+      <tr><th scope="row">30 mm or more</th><td><span data-n="primary.ifs9.thresholds.30.0.n int">4</span></td><td><span data-n="primary.ifs9.thresholds.30.0.grid_below_low.k int">4</span> (<span data-n="primary.ifs9.thresholds.30.0.grid_below_low.share pct">100%</span>)</td><td><span data-n="primary.ifs9.thresholds.30.0.grid_at_or_above_threshold.k int">0</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>The first row is the one I would remember. In <span data-n="primary.ifs9.thresholds.10.0.n int">194</span> hours of heavy rain at a gauge, the grid did not reach 10 mm once.</p>
+</div></section>
+
+<section class="catalogue-section" id="reverse" aria-labelledby="reverse-h"><h2 id="reverse-h">The other way round</h2><div class="section-content">
+  <p>The grid also rains where the gauge does not. In <span data-n="primary.ifs9.reverse.5.0.n int">660</span> gauge-hours it showed at least 5 mm. The gauge in that cell measured less than 5 mm in <span data-n="primary.ifs9.reverse.5.0.gauge_below_mirror.share pct">82%</span> of them, and nothing at all in <span data-n="primary.ifs9.reverse.5.0.gauge_dry.share pct">20%</span>.</p>
+</div></section>
+
+<section class="catalogue-section" id="wrong" aria-labelledby="wrong-h"><h2 id="wrong-h">Is the grid wrong?</h2><div class="section-content">
+  <p>Not really. A gauge measures what falls into one funnel. A grid value is an average over a cell of roughly 8 by 11 km, so a heavy local downpour is spread thin. Both can be right about different questions. The trouble starts when a warning for one street is read off an average for a whole district.</p>
+  <p>A finer grid helps, up to a point. In this archive the Met Office&rsquo;s 2 km model starts in March 2022, and there have been <span data-n="sensitivity.ukv2.headline.ukv2.n int">6</span> hours of 20 mm or more since. It showed under 5 mm in <span data-n="sensitivity.ukv2.headline.ukv2.k int">3</span> of them; the 9 km grid did in all <span data-n="sensitivity.ukv2.headline.ifs9.k int">6</span>.</p>
+</div></section>
+
+<section class="catalogue-section" id="means" aria-labelledby="means-h"><h2 id="means-h">What it means for a warning</h2><div class="section-content">
+  <p>At any one gauge an hour of 20 mm comes only once every six to eight years, so nobody notices the grid missing it until the day it matters. That is the case for a cheap rain gauge on the roof. ClimateMesh can already read one, on a small wireless board; the software is tested, though not yet on the real parts.</p>
+</div></section>
+
+<section class="catalogue-section" id="limits" aria-labelledby="limits-h"><h2 id="limits-h">What this does not show</h2><div class="section-content">
+  <ul>
+    <li>That a gauge is always right. Wind and very hard rain make gauges read low, and about a quarter of the complete hours carry some mark other than Good. With those hours included, the result is <span data-n="sensitivity.quality.headline.k int">24</span> of <span data-n="sensitivity.quality.headline.n int">26</span>.</li>
+    <li>Much about the worst hours of all: only <span data-n="primary.ifs9.thresholds.30.0.n int">4</span> reached 30 mm.</li>
+    <li>Anything about weather radar, which was not tested, or about other places and years.</li>
+  </ul>
+</div></section>
+
+<section class="catalogue-section" id="check" aria-labelledby="check-h"><h2 id="check-h">Check it</h2><div class="section-content">
+  <p>The protocol, the data and the code are <a href="https://github.com/Leo-Y-Zhang/ClimateMesh/blob/main/docs/rain_gap.md">on GitHub</a>. This rebuilds every figure from the stored table, with no network connection:</p>
+  <pre class="run" tabindex="0"><code>git clone https://github.com/Leo-Y-Zhang/ClimateMesh
+cd ClimateMesh &amp;&amp; pip install -r requirements.txt
+python scripts/rain_gap.py</code></pre>
+  <p>A test in this site&rsquo;s repository compares the figures quoted here, and every dot in the chart, with the study&rsquo;s own output.</p>
+  <p class="caption">Contains Environment Agency data under the Open Government Licence v3.0. Weather data by Open-Meteo.com (CC BY 4.0).</p>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 22 December 2026.</p>
+  <p><a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a></p>
+</footer>
+</body>
+</html>

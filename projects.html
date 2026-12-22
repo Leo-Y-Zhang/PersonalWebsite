@@ -46,14 +46,14 @@
     <dt><a href="https://github.com/Leo-Y-Zhang/MathRecords">MathRecords</a> <span class="lang">Python</span></dt>
     <dd>The published combinatorics: SAT encodings, DRAT proof certificates, and
     a verification gate (<span class="m">verify_all.py</span>, in CI) that
-    re-derives every published value from scratch before it is quoted.
+    checks every claimed value against its recorded evidence on each push.
     The five mixed van der Waerden values rest on it. The full
     story is <a href="index.html#mathematics">on the home page</a>.</dd>
 
     <dt><a href="https://github.com/TilefishDev/TileFish">Tilefish</a> <span class="lang">C++</span></dt>
     <dd>A Scrabble engine in C++ using the standard library: move generation, Monte Carlo simulation, endgame solving
     and self-play training, with its search shortcuts checked against brute force on sampled positions.
-    Its strength comes from logged matches under a neutral referee against the
+    Its strength is measured in logged matches, run by the repository&rsquo;s own referee program, against the
     strongest public engines, MAGPIE and Macondo. The opponents are pinned to
     recorded versions, and the results and their limits are in the repository and in
     <a href="tilefish.html">a note on the Macondo matches</a>. <a href="https://tilefishdev.github.io/TileFish/">Play it in the browser</a>.</dd>
@@ -66,22 +66,23 @@
     and the product is not named here; details on request.</dd>
 
     <dt>Systematic trading research platform <span class="lang">Python, private</span></dt>
-    <dd>A research platform with an
-    immutable hash-chained event ledger, broker reconciliation with
-    operator-gated resolution, a latched kill-switch battery, a supervised
-    paper-trading deployment and a browser operations terminal. Its main
-    branch passed <strong>3,816 automated tests</strong> on 7 November 2026, with
-    mutation testing on the safety-critical seams. Every candidate strategy
-    faces deflated-Sharpe and overfitting gates that default to rejection, and
+    <dd>A research platform that records every event in a tamper-evident, hash-chained ledger and
+    compares its books with the broker&rsquo;s, leaving a mismatch for a person to settle. Switches stop
+    trading until a person resets them, a supervisor restarts the trading loop, and there is
+    a browser operations terminal. No real money is in it. Its main
+    branch passed <strong>3,861 automated tests</strong> on 22 December 2026, with
+    mutation testing on the safety-critical parts. Every candidate strategy
+    has to pass tests that allow for how many were tried and that reject by default, and
     most fail: results are pre-registered before they run, and the status
     document is generated from the system.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/ClimateMesh">ClimateMesh</a> <span class="lang">Python, Raspberry Pi</span></dt>
-    <dd>Climate early warnings from a two-person team: twenty London nodes scored for flood, heat, smog and storm risk 0&ndash;100
-    in real time on one Raspberry Pi, an explainable anomaly model and
+    <dd>Climate early warnings from a two-person team: twenty London sites scored for flood, heat, smog and storm risk 0&ndash;100
+    on one Raspberry Pi, an explainable anomaly model and
     data-source provenance: a reading is labelled <em>hardware</em> only
-    when a physical sensor produced it. A replay of London&rsquo;s July 2021 flash flood
-    shows what the public weather grid missed. 807 automated tests and a one-command
+    when a physical sensor produced it, and none is attached yet. A replay of London&rsquo;s July 2021 flash flood
+    shows what the public weather grid missed, and <a href="rain.html">a five-year study</a>
+    shows that it usually does. 807 automated tests and a one-command
     judge validation passing 5/5 (16 December 2026).</dd>
   </dl>
 </div></section>
@@ -96,17 +97,16 @@
     (Development Class).</dd>
 
     <dt>Independent research manuscript <span class="lang">June 2026</span></dt>
-    <dd>Sixty-two pages on network structure in equity markets: the framework is
-    validated on synthetic data, and the empirical validation is specified but
-    deliberately not yet claimed.</dd>
+    <dd>Sixty-two pages on network structure in equity markets: the method is
+    validated on synthetic data, and a test on real data is specified.</dd>
   </dl>
 </div></section>
 
 <section class="catalogue-section" id="open-source" aria-labelledby="open-source-h"><h2 id="open-source-h">Open source</h2><div class="section-content">
   <dl class="projects">
     <dt><a href="https://github.com/Hebbian-Robotics/hflow/pulls?q=is%3Apr+author%3ALeo-Y-Zhang+is%3Amerged">hflow</a> <span class="lang">Python</span></dt>
-    <dd>Three pull requests merged into the SDK that Hebbian Robotics (YC S26)
-    makes for checking robot training data. Its LeRobot export was changing column
+    <dd>Three pull requests merged into the repository of the SDK that Hebbian Robotics, a Y Combinator company,
+    makes for checking robot training data. Its example LeRobot exporter was changing column
     types without saying so: the first fix
     (<a href="https://github.com/Hebbian-Robotics/hflow/pull/777">#777</a>) keeps the source
     schema, the second (<a href="https://github.com/Hebbian-Robotics/hflow/pull/781">#781</a>)
@@ -119,14 +119,14 @@
 <section class="catalogue-section" id="index-all" aria-labelledby="index-h"><h2 id="index-h">Everything else, in brief</h2><div class="section-content">
   <dl class="projects">
     <dt><a href="https://github.com/Leo-Y-Zhang/HartBeat">HartBeat</a> <span class="lang">Rust</span></dt>
-    <dd>An RV32IMC RISC-V interpreter, checked four independent ways: hand-written
+    <dd>An interpreter for 32-bit RISC-V programs (RV32IMC), checked four ways: hand-written
     specification cases, a second implementation, real compiled programs and the
     official riscv-tests.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/Osmium">Osmium</a> <span class="lang">Rust</span></dt>
-    <dd>A small x86-64 operating system written from scratch: preemptive multitasking,
+    <dd>A small x86-64 operating system: preemptive multitasking,
     user programs in ring 3 with their own address spaces, a shell and a RAM-only
-    filesystem. CI boots every push in QEMU and runs the kernel’s own self-tests.</dd>
+    filesystem. The boot loader, heap allocator and keyboard decoder are ready-made crates. CI boots every push in QEMU and runs the kernel’s own self-tests.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/Ratified">Ratified</a> <span class="lang">Lean 4</span></dt>
     <dd>A machine-checked soundness proof in Lean 4 for the RUP and RAT rules
@@ -134,17 +134,18 @@
     <a href="https://aixiv.online/abs/2610.03288">aiXiv:2610.03288</a>.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/Splitbrain">Splitbrain</a> <span class="lang">Go</span></dt>
-    <dd>Partition-tests a real key-value cluster and machine-checks the observed
-    histories for linearizability; the checker is validated against a
-    brute-force oracle.</dd>
+    <dd>Runs small key-value stores, some of them wrong on purpose, as three-process clusters, cuts
+    their network on a seeded schedule and checks by machine whether what the clients saw was
+    possible (linearizability). The checker itself is tested against a brute-force one.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/GraphRecords">GraphRecords</a> <span class="lang">Python</span></dt>
-    <dd>The frontier dynamic programs behind the board-graph OEIS terms.
-    They give exact counts where brute force is <span class="m">O(2<sup>n&sup2;/2</sup>)</span>.</dd>
+    <dd>The counting programs behind fourteen new OEIS terms about bishops, exact where trying
+    every choice would take about <span class="m">2<sup>n&sup2;/2</sup></span> steps.
+    <a href="bishops.html">A note on the idea</a>: turn the board 45 degrees.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/BishopVerify">BishopVerify</a> <span class="lang">Python</span></dt>
-    <dd>An independent verifier for those counts: different code re-derives
-    the published numbers before they are trusted.</dd>
+    <dd>A separate checker for ten of those terms: it recounts boards up to 6 by 6 by brute
+    force and compares the files with the published record, but does not recompute the ten.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/CipherTool">CipherTool</a> <span class="lang">Python</span></dt>
     <dd>A classical-cipher toolkit for substitution, polyalphabetic, transposition,
@@ -154,7 +155,7 @@
 
     <dt><a href="https://github.com/Leo-Y-Zhang/GradForge">GradForge</a> <span class="lang">Python</span></dt>
     <dd>A reverse-mode autograd engine and a small GPT on top;
-    every gradient is checked against finite differences.</dd>
+    every derivative rule is checked against finite differences at sampled points.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/EvalAssay">EvalAssay</a> <span class="lang">Python</span></dt>
     <dd>Audits a multiple-choice benchmark score: paired interventions split it
@@ -167,11 +168,12 @@
     <dd>A registered, offline study of four free prompt-injection detectors. Two
     flagged every ordinary email, web page and table they were shown. For the other
     two, hiding an attack in a short document cut detection from 91% to 39%
-    (ProtectAI v2) and from 85% to 70% (PangolinGuard).</dd>
+    (ProtectAI v2) and from 85% to 70% (PangolinGuard).
+    <a href="injection.html">A note on the results</a>.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/PathTracer">PathTracer</a> <span class="lang">TypeScript</span></dt>
-    <dd>A deterministic Monte Carlo path tracer. Its 278 tests check the
-    rendering against analytic ground truth.</dd>
+    <dd>A deterministic Monte Carlo path tracer. Its 286 tests include checks
+    of the rendering against analytic ground truth.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/DeterministicRaft">DeterministicRaft</a> <span class="lang">Python</span></dt>
     <dd>Raft consensus under a seeded fault simulator; the five safety
@@ -180,14 +182,14 @@
 
     <dt><a href="https://github.com/Leo-Y-Zhang/QuantumCompiler">QuantumCompiler</a> <span class="lang">Python</span></dt>
     <dd>A teaching quantum-circuit compiler whose optimisations and SWAP routing
-    are checked by exact unitary comparison on small circuits.</dd>
+    are checked by comparing full unitaries on small circuits.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/ChessPuzzleForge">ChessPuzzleForge</a> <span class="lang">Python</span></dt>
     <dd>An offline mate-in-N generator; a bundled chess engine re-proves
     every puzzle before it is emitted.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/Refute">Refute</a> <span class="lang">Rust</span></dt>
-    <dd>An independent DRAT and LRAT proof checker with no dependencies, and a <a href="https://leo-y-zhang.github.io/Refute/">browser playground</a> where proof files never leave the tab.</dd>
+    <dd>An independent DRAT and LRAT proof checker with no dependencies, and a <a href="https://leo-y-zhang.github.io/Refute/">browser playground</a> where proof files never leave the tab. <a href="checker.html">A note on how such a checker works</a>, and on how to trust it.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/MeltSim">MeltSim</a> <span class="lang">TypeScript</span></dt>
     <dd>Melting, freezing and boiling from one enthalpy conservation law, benchmarked against the analytic Stefan solution; <a href="https://leo-y-zhang.github.io/MeltSim/">runs in the browser</a>.</dd>
@@ -249,7 +251,7 @@
 
 </main>
 <footer class="site-footer">
-  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 21 December 2026.</p>
+  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 22 December 2026.</p>
   <p><a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a></p>
 </footer>
 </body>
