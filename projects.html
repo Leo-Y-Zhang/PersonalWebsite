@@ -37,7 +37,7 @@
 <div class="page-intro"><h1>Project notes</h1><p class="deck">The projects and the evidence behind their results.</p></div>
 
 <section class="catalogue-section" id="glance" aria-labelledby="glance-h"><h2 id="glance-h">At a glance</h2><div class="section-content">
-  <p>There are <strong>38 public repositories</strong>, not counting forks, and <strong>174 accepted OEIS terms across 21 sequences</strong>. Both figures were re-derived on 21 December 2026. The <a href="index.html#mathematics">mathematics is on the home page</a>, with the certificate.</p>
+  <p><strong>174 terms across 21 sequences</strong> have been accepted into the OEIS; the count was re-derived from the live OEIS on 21 December 2026. The <a href="index.html#mathematics">mathematics is on the home page</a>, with the certificate.</p>
 </div></section>
 
 <section class="catalogue-section" id="selected-notes" aria-labelledby="selected-notes-h"><h2 id="selected-notes-h">Selected projects</h2><div class="section-content">
@@ -143,10 +143,6 @@
     every choice would take about <span class="m">2<sup>n&sup2;/2</sup></span> steps.
     <a href="bishops.html">A note on the idea</a>: turn the board 45 degrees.</dd>
 
-    <dt><a href="https://github.com/Leo-Y-Zhang/BishopVerify">BishopVerify</a> <span class="lang">Python</span></dt>
-    <dd>A separate checker for ten of those terms: it recounts boards up to 6 by 6 by brute
-    force and compares the files with the published record, but does not recompute the ten.</dd>
-
     <dt><a href="https://github.com/Leo-Y-Zhang/CipherTool">CipherTool</a> <span class="lang">Python</span></dt>
     <dd>A classical-cipher toolkit for substitution, polyalphabetic, transposition,
     fractionating and stacked ciphers, with an English language
@@ -156,13 +152,6 @@
     <dt><a href="https://github.com/Leo-Y-Zhang/GradForge">GradForge</a> <span class="lang">Python</span></dt>
     <dd>A reverse-mode autograd engine and a small GPT on top;
     every derivative rule is checked against finite differences at sampled points.</dd>
-
-    <dt><a href="https://github.com/Leo-Y-Zhang/EvalAssay">EvalAssay</a> <span class="lang">Python</span></dt>
-    <dd>Audits a multiple-choice benchmark score: paired interventions split it
-    into capability and named artefacts, and any attribution it cannot
-    establish is refused. On ARC-Easy, two small models tie within 1.6 points
-    when options are scored as continuations and sit 46 points apart when the
-    same items are shown as a labelled list.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/PromptInjectionLab">PromptInjectionLab</a> <span class="lang">Python</span></dt>
     <dd>A registered, offline study of four free prompt-injection detectors. Two
@@ -180,14 +169,6 @@
     properties are checked after every step and any failure replays from its
     seed.</dd>
 
-    <dt><a href="https://github.com/Leo-Y-Zhang/QuantumCompiler">QuantumCompiler</a> <span class="lang">Python</span></dt>
-    <dd>A teaching quantum-circuit compiler whose optimisations and SWAP routing
-    are checked by comparing full unitaries on small circuits.</dd>
-
-    <dt><a href="https://github.com/Leo-Y-Zhang/ChessPuzzleForge">ChessPuzzleForge</a> <span class="lang">Python</span></dt>
-    <dd>An offline mate-in-N generator; a bundled chess engine re-proves
-    every puzzle before it is emitted.</dd>
-
     <dt><a href="https://github.com/Leo-Y-Zhang/Refute">Refute</a> <span class="lang">Rust</span></dt>
     <dd>An independent DRAT and LRAT proof checker with no dependencies, and a <a href="https://leo-y-zhang.github.io/Refute/">browser playground</a> where proof files never leave the tab. <a href="checker.html">A note on how such a checker works</a>, and on how to trust it.</dd>
 
@@ -203,12 +184,6 @@
     <dt><a href="https://github.com/Leo-Y-Zhang/DiscrepancyRecords">DiscrepancyRecords</a> <span class="lang">Python</span></dt>
     <dd>A SAT campaign on Erd&#337;s problem #176 (OEIS A398541), with a cold verification gate that must pass before anything is claimed.</dd>
 
-    <dt><a href="https://github.com/Leo-Y-Zhang/CycleRamsey">CycleRamsey</a> <span class="lang">Python</span></dt>
-    <dd>Three-colour cycle Ramsey numbers as SAT, with a measured account of how far one desktop machine gets.</dd>
-
-    <dt><a href="https://github.com/Leo-Y-Zhang/PalindromicVDW">PalindromicVDW</a> <span class="lang">Python</span></dt>
-    <dd>Palindromic mixed van der Waerden numbers as SAT, with the same measured account of its limits.</dd>
-
     <dt><a href="https://github.com/Leo-Y-Zhang/SuiteAudit">SuiteAudit</a> <span class="lang">Python</span></dt>
     <dd>Finds the tests that cannot fail: tests that would stay green whatever the code did.
     Install it from <a href="https://pypi.org/project/suiteaudit/">PyPI</a> with <code>pip install suiteaudit</code>, or use the
@@ -218,12 +193,6 @@
 
     <dt><a href="https://github.com/Leo-Y-Zhang/GreekScansion">GreekScansion</a> <span class="lang">Python</span></dt>
     <dd>Scans Greek dactylic hexameter and reports only what the metre itself settles.</dd>
-
-    <dt><a href="https://github.com/Leo-Y-Zhang/LiberPrimusAnalysis">LiberPrimusAnalysis</a> <span class="lang">Python</span></dt>
-    <dd>Cryptanalysis of the unsolved pages of Cicada 3301&rsquo;s <em>Liber Primus</em>. The pages are still unsolved; the repository keeps a reproducible toolkit and a log of every approach ruled out.</dd>
-
-    <dt><a href="https://github.com/Leo-Y-Zhang/BoundarySeverance">BoundarySeverance</a> <span class="lang">Python</span></dt>
-    <dd>A geometric permutation test for whether a political boundary bends a city&rsquo;s road network.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/ChessEditForge">ChessEditForge</a> <span class="lang">JavaScript</span></dt>
     <dd>Renders vertical chess videos to MP4 entirely on the local machine, with no external assets.</dd>
