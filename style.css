@@ -381,6 +381,27 @@ details.bibtex pre { margin-top: 0.5rem; white-space: pre; overflow-wrap: normal
 .scatter-plot .low-label { right: 0; bottom: calc(5 / 36 * 100% + 0.35rem); }
 .scatter .key.alone { background: var(--navy); opacity: 0.7; }
 .scatter .key.intense { background: var(--ochre); }
+/* A board before and after a turn, and small boards with some squares chosen. */
+.turned, .choices { margin: 0 0 1.75rem; }
+.boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 5vw, 3rem); max-width: 37rem; }
+.boards svg, .signs svg { display: block; width: 100%; height: auto; }
+.boards rect { fill: var(--hairline); stroke: var(--paper); stroke-width: 0.05; }
+.boards .light { fill: none; stroke: var(--hairline); stroke-width: 0.02; }
+.boards .home { fill: var(--ink); }
+.boards .one { fill: var(--navy); }
+.boards .two { fill: var(--ochre); }
+.boards text { font-size: 0.37px; text-anchor: middle; fill: var(--ink); font-variant-numeric: lining-nums; }
+.boards .one + text { fill: var(--paper); }
+.boards .two + text { fill: #121A2B; }
+.boards path { fill: var(--paper); }
+.choices h3 { font-size: 1.125rem; margin: 1.4rem 0 0.7rem; }
+.signs { display: grid; grid-template-columns: repeat(auto-fill, 2.5rem); gap: 0.9rem 1rem; }
+.signs rect { fill: none; stroke: var(--slate); stroke-width: 0.05; }
+.signs .in { fill: var(--navy); stroke: var(--navy); }
+.apart .in { fill: var(--ochre); stroke: var(--ochre); }
+.growth { max-width: 44rem; }
+.growth td, .growth thead th + th { text-align: right; }
+.terms [scope="rowgroup"] { padding-top: 1.6rem; font-style: italic; color: var(--slate); }
 @media (max-width: 700px) {
   .dot-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; }
   .dot-track { grid-column: 1 / -1; grid-row: 2; margin-inline: 0.5rem; }

@@ -157,7 +157,7 @@ python scripts/judge_validate.py</code></pre></div></article>
 <ul class="math-lines">
 <li>Mixed van der Waerden numbers: 5 terms, <a href="https://github.com/Leo-Y-Zhang/MathRecords">MathRecords</a>.</li>
 <li>2-colour Rado numbers for <span class="formula">x<span class="ss"><sup>2</sup><sub>1</sub></span> + … + x<span class="ss"><sup>2</sup><sub><var>n</var></sub></span> = z<sup>2</sup></span>: <a href="https://oeis.org/A250026">A250026</a> a(31) to a(60), 30 terms, <a href="https://github.com/Leo-Y-Zhang/RadoRecords">RadoRecords</a>.</li>
-<li>Board-graph sequences via a bishop-to-rook rotation: 14 terms in 7 sequences, <a href="https://github.com/Leo-Y-Zhang/GraphRecords">GraphRecords</a>.</li>
+<li>Sequences about bishops, by <a href="bishops.html">turning the board 45 degrees</a>: 14 terms in 7 sequences, <a href="https://github.com/Leo-Y-Zhang/GraphRecords">GraphRecords</a>.</li>
 <li>Sequences that stopped where a brute force got slow: 123 terms in 7 sequences, <a href="https://github.com/Leo-Y-Zhang/OEISHeadroom">OEISHeadroom</a>.</li>
 <li>Erdős problem #176: <a href="https://oeis.org/A398541">A398541</a> a(16) and a(17), 2 terms. The search for a(17) is in <a href="https://github.com/Leo-Y-Zhang/DiscrepancyRecords">DiscrepancyRecords</a>.</li>
 </ul>
@@ -227,7 +227,7 @@ python scripts/judge_validate.py</code></pre></div></article>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/MathRecords">MathRecords</a></dt><dd>Five mixed van der Waerden numbers computed independently with a SAT solver, now in the OEIS. Lower bounds come with an explicit colouring; upper bounds were checked with DRAT proofs.</dd></div>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/OEISHeadroom">OEISHeadroom</a></dt><dd>Finds OEIS sequences that stopped early because a brute-force search got slow, and extends them. Each program must reproduce every published term first.</dd></div>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/RadoRecords">RadoRecords</a></dt><dd>Thirty new terms of OEIS A250026 (2-colour Rado numbers for <span class="formula">x<span class="ss"><sup>2</sup><sub>1</sub></span> + … + x<span class="ss"><sup>2</sup><sub><var>n</var></sub></span> = z<sup>2</sup></span>), found with SAT, upper bounds checked with DRAT proofs.</dd></div>
-<div><dt><a href="https://github.com/Leo-Y-Zhang/GraphRecords">GraphRecords</a></dt><dd>New terms for seven OEIS bishop-graph sequences, using the fact that rotating the board 45 degrees turns bishop moves into rook moves.</dd></div>
+<div><dt><a href="https://github.com/Leo-Y-Zhang/GraphRecords">GraphRecords</a></dt><dd>New terms for seven OEIS bishop-graph sequences, using the fact that rotating the board 45 degrees turns bishop moves into rook moves. <a href="bishops.html">Read the note</a>.</dd></div>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/DiscrepancyRecords">DiscrepancyRecords</a></dt><dd>SAT search for N(k,2) (Erdős problem #176, OEIS A398541). The colouring behind a(17) is re-checked by separate code; its upper bound rests on two solver runs with different encodings and is not yet proof-checked.</dd></div>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/BishopVerify">BishopVerify</a></dt><dd>Checks on the files behind ten new terms of five OEIS bishop-graph sequences: format, structural identities, a brute-force recount of small boards, and a live comparison with the published record.</dd></div>
 <div><dt><a href="https://github.com/Leo-Y-Zhang/CycleRamsey">CycleRamsey</a></dt><dd>Three-colour cycle Ramsey numbers as SAT: an independent encoding, a solver-free witness checker, and a measured account of where the method stops.</dd></div>
@@ -279,7 +279,8 @@ python scripts/judge_validate.py</code></pre></div></article>
 <section class="catalogue-section" id="recent" aria-labelledby="recent-h">
 <h2 id="recent-h">Recent</h2>
 <div class="section-content">
-<dl class="recent"><dt><time datetime="2026-12-22">22 Dec 2026</time></dt><dd><a href="rain.html">The rain the weather grid misses</a>: five years of rain gauges around London against the public 9 km grid.</dd>
+<dl class="recent"><dt><time datetime="2026-12-22">22 Dec 2026</time></dt><dd><a href="bishops.html">Turn the board 45 degrees</a>: a bishop becomes a rook, and seven OEIS sequences get fourteen more terms.</dd>
+<dt><time datetime="2026-12-22">22 Dec 2026</time></dt><dd><a href="rain.html">The rain the weather grid misses</a>: five years of rain gauges around London against the public 9 km grid.</dd>
 <dt><time datetime="2026-12-21">21 Dec 2026</time></dt><dd><a href="tilefish.html">A note on the Tilefish matches against Macondo</a>: no clear winner at 20 or 60 seconds a move, and why more thinking time stopped helping.</dd>
 <dt><time datetime="2026-12-17">17 Dec 2026</time></dt><dd><a href="https://github.com/Leo-Y-Zhang/SuiteAudit">SuiteAudit</a> 0.1.0, which finds tests that cannot fail, was released on <a href="https://pypi.org/project/suiteaudit/">PyPI</a> and the <a href="https://github.com/marketplace/actions/suiteaudit">GitHub Marketplace</a>.</dd>
 <dt><time datetime="2026-12-16">16 Dec 2026</time></dt><dd><a href="https://github.com/Leo-Y-Zhang/ClimateMesh">ClimateMesh</a> reached 807 automated tests, with a one-command validation that passes all five of its checks.</dd>
