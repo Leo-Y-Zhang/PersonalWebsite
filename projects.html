@@ -66,11 +66,11 @@
     and the product is not named here; details on request.</dd>
 
     <dt>Systematic trading research platform <span class="lang">Python, private</span></dt>
-    <dd>A research platform with an
-    immutable hash-chained event ledger, broker reconciliation with
-    operator-gated resolution, switches that stop trading and stay off until a person resets them, a supervised
-    paper-trading deployment and a browser operations terminal. Its main
-    branch passed <strong>3,816 automated tests</strong> on 7 November 2026, with
+    <dd>A research platform that records every event in a tamper-evident, hash-chained ledger and
+    compares its books with the broker&rsquo;s, leaving a mismatch for a person to settle. Switches stop
+    trading until a person resets them, a supervisor restarts the trading loop, and there is
+    a browser operations terminal. No real money is in it. Its main
+    branch passed <strong>3,861 automated tests</strong> on 22 December 2026, with
     mutation testing on the safety-critical parts. Every candidate strategy
     has to pass tests that allow for how many were tried and that reject by default, and
     most fail: results are pre-registered before they run, and the status
