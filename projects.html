@@ -65,16 +65,15 @@
     on 21 December 2026. The repository is private because it holds operational configuration,
     and the product is not named here; details on request.</dd>
 
-    <dt>Systematic trading research platform <span class="lang">Python, private</span></dt>
-    <dd>A research platform that records every event in a tamper-evident, hash-chained ledger and
-    compares its books with the broker&rsquo;s, leaving a mismatch for a person to settle. Switches stop
-    trading until a person resets them, a supervisor restarts the trading loop, and there is
-    a browser operations terminal. No real money is in it. Its main
-    branch passed <strong>3,861 automated tests</strong> on 22 December 2026, with
-    mutation testing on the safety-critical parts. Every candidate strategy
-    has to pass tests that allow for how many were tried and that reject by default, and
-    most fail: results are pre-registered before they run, and the status
-    document is generated from the system.</dd>
+    <dt>Systematic trading research platform <span class="lang">Python, private, archived</span></dt>
+    <dd>A research platform, built and tested in 2026 and now archived. It recorded every event in a
+    tamper-evident, hash-chained ledger and compared its books with the broker&rsquo;s, leaving a mismatch
+    for a person to settle. Switches stopped trading until a person reset them, a supervisor restarted
+    the trading loop, and there was a browser operations terminal, with mutation testing on the
+    safety-critical parts. No real money was ever in it. Every candidate strategy had to pass tests,
+    registered before they ran, that allowed for how many were tried and that rejected by default. Most
+    failed, none was good enough to use, and the finished system failed its own final test in
+    December 2026.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/ClimateMesh">ClimateMesh</a> <span class="lang">Python, Raspberry Pi</span></dt>
     <dd>Climate early warnings from a two-person team: twenty London sites scored for flood, heat, smog and storm risk 0&ndash;100
@@ -113,6 +112,13 @@
     declares every column that is written and stops an export whose schema differs, and
     the third (<a href="https://github.com/Hebbian-Robotics/hflow/pull/816">#816</a>) makes the
     exports open in the official LeRobot loader. Each came with tests.</dd>
+
+    <dt><a href="https://github.com/blackjax-devs/blackjax/pull/1076">BlackJAX</a> <span class="lang">Python, JAX</span></dt>
+    <dd>A fourth merged pull request, in a library for Bayesian inference
+    (<a href="https://github.com/blackjax-devs/blackjax/pull/1076">#1076</a>, December 2026). A sampler
+    that lands on an impossible value while it tunes itself must try again in a new direction. That had
+    stopped working: in my test with known answers, 221 of 224 chains froze before the fix and none
+    after it.</dd>
   </dl>
 </div></section>
 
@@ -211,7 +217,7 @@
 
 </main>
 <footer class="site-footer">
-  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 22 December 2026.</p>
+  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 24 December 2026.</p>
   <p><a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a></p>
 </footer>
 </body>
