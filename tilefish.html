@@ -34,7 +34,8 @@
   </nav>
 </header>
 <main id="main">
-<div class="page-intro"><h1>Tilefish against Macondo</h1><p class="deck">Tilefish, my crossword-game engine, cannot be separated from Macondo, running the settings of Woogles&rsquo; BestBot, at 20 or at 60 seconds a move. This note covers how that was measured, and why more thinking time stopped helping.</p></div>
+<div class="page-intro"><h1>Tilefish against Macondo</h1><p class="deck">Tilefish, my crossword-game engine, cannot be separated from Macondo, running the settings of Woogles&rsquo; BestBot, at 20 or at 60 seconds a move. This note covers how that was measured, and why more thinking time stopped helping.</p>
+<p>This note describes the version of October 2026. Since December the search is 2.6 times as fast and looks four plies ahead from 3 seconds a move; current results are in <a href="https://github.com/TilefishDev/TileFish#how-strong-is-it">the README</a>.</p></div>
 
 <section class="catalogue-section" id="opponent" aria-labelledby="opponent-h"><h2 id="opponent-h">The opponent</h2><div class="section-content">
   <p>Macondo is the Go engine that runs BestBot on Woogles.io, and Woogles calls BestBot the best crossword-game engine it knows of. With BestBot&rsquo;s settings, Macondo simulates 100 candidate moves five plies deep, uses a pre-endgame solver with one tile in the bag, and solves endgames exactly. MAGPIE, the Woogles team&rsquo;s open-source C engine, began as a rewrite of Macondo. Tilefish has played both.</p>
@@ -110,7 +111,7 @@
 </main>
 <footer class="site-footer">
   <p>SCRABBLE&reg; is a registered trademark of Hasbro, Inc. in the USA and Canada and of J.W. Spear &amp; Sons Ltd, a subsidiary of Mattel, Inc., elsewhere. Tilefish is an independent project. It is not affiliated with, sponsored or endorsed by Hasbro, Mattel, HarperCollins, NASPA, WESPA, the ABSP, Oxford University Press or Woogles.</p>
-  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 21 December 2026.</p>
+  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 24 December 2026.</p>
   <p><a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a></p>
 </footer>
 </body>
