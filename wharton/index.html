@@ -1474,7 +1474,7 @@ details.szadv { margin: 10px 0 0; }
 })(typeof window !== "undefined" ? window : globalThis);
 
 /* Random numbers identical to NumPy's default generator, so the client plan reproduces the
-   Python model (wharton-2026-gao/model/gao_model.py) path for path.
+   Python model path for path.
    np.random.default_rng(seed): SeedSequence(seed) -> PCG64 (128-bit LCG, XSL-RR output) ->
    Generator.standard_normal (256-layer ziggurat). Constants from NumPy 2.4
    (numpy/random/bit_generator.pyx, src/pcg64/pcg64.h, src/distributions/ziggurat_constants.h).
@@ -1746,11 +1746,11 @@ details.szadv { margin: 10px 0 0; }
   PRT.NumpyRNG = NumpyRNG;
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* Client plan engine for the 2026-27 case (Laura Gao): a line-by-line port of the Python model
-   wharton-2026-gao/model/gao_model.py, which every deliverable quotes.
-   The configuration is the Python model's own (DEFAULT_CONFIG updated by strategy_spec.json),
+/* Client plan engine for the 2026-27 case (Laura Gao): a line-by-line port of the Python
+   model, which every deliverable quotes.
+   The configuration is the Python model's own (its defaults updated by the strategy's settings),
    embedded at build time, and the random numbers come from PRT.NumpyRNG, so with the same
-   inputs, paths and seed this engine returns the same numbers as outputs/model_results.json.
+   inputs, paths and seed this engine returns the same numbers as the Python model's results.
    Function names follow the Python ones (simulate, conditional_range_2031, ...). */
 (function (G) {
   "use strict";
@@ -2183,7 +2183,7 @@ details.szadv { margin: 10px 0 0; }
   };
 
   // ---------------------------------------------------------------- run_all
-  // The main results, with the same keys as outputs/model_results.json. parts selects the heavier
+  // The main results, with the same keys as the Python model's results. parts selects the heavier
   // analyses: "drawdown" (drawdown-reserve comparison and required reserves) and "comparison".
   P.runAll = function (cfg, nPaths = 200000, seed = 7, parts = { drawdown: true, comparison: true }) {
     const res = P.simulate(cfg, { paths: nPaths, seed }), r = cfg.rates, S = P.summarizeDistribution;
@@ -2215,7 +2215,7 @@ details.szadv { margin: 10px 0 0; }
     };
     if (parts.drawdown) Object.assign(out, P.drawdownAnalyses(cfg));
     if (parts.comparison) out.comparisonStrategies = P.comparisonStrategies(cfg, Math.min(nPaths, 100000), seed + 1);
-    out.sim = res; // per-path arrays for the browser's charts (not in model_results.json)
+    out.sim = res; // per-path arrays for the browser's charts (not in the saved results)
     return out;
   };
 
@@ -2282,15 +2282,9 @@ details.szadv { margin: 10px 0 0; }
   U.empty = (title, text, actions = "") => `<div class="empty"><h3>${title}</h3><p>${text}</p>${actions ? `<div class="row">${actions}</div>` : ""}</div>`;
 
   U.toast = function (msg, kind = "") { const t = document.createElement("div"); t.className = "toast " + kind; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.classList.add("in"), 10); setTimeout(() => { t.classList.remove("in"); setTimeout(() => t.remove(), 300); }, 3600); };
-  // Opened as a claude.ai link, the page saves files through the viewer's "downloads" permission (a plain
-  // link does nothing there); opened as a file or from a website, through a plain download link.
-  let host = null;
-  const saver = () => host || (host = G.claude && typeof G.claude.use === "function" ? Promise.resolve(G.claude.use("downloads")).catch(() => null) : Promise.resolve(null));
   U.download = function (name, content, type = "text/plain") {
     const b = content instanceof Blob ? content : new Blob([content], { type });
-    const link = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
-    if (!G.claude) return link();
-    saver().then((d) => { if (!d) return link(); d.save({ filename: name, data: b }).catch((e) => { if (e && e.code !== "declined" && U.toast) U.toast(`Could not save ${name}${e.message ? `: ${e.message}` : ""}`, "err"); }); });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   };
   U.csv = (rows) => rows.map((r) => r.map((v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(",")).join("\n");
   U.copy = async function (text) { try { await navigator.clipboard.writeText(text); U.toast("Copied"); } catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); U.toast("Copied"); } };
@@ -2696,7 +2690,7 @@ details.szadv { margin: 10px 0 0; }
   };
   App.classOfRow = (r) => (r.bond ? "Bonds" : App.classOf(r.t));
   App.classOf = function (t) { if (t === "CASH") return "Cash"; const i = D.info(t); if (!i) return "Other"; return i.cls === "ETF-FI" || i.cls === "BOND" ? "Bonds" : i.cls === "ETF-CMD" ? "Commodities" : i.cls === "ETF-RE" ? "Real estate" : "Equity"; };
-  // With the report's assumptions, paths and seed the plan is the embedded outputs/model_results.json,
+  // With the report's assumptions, paths and seed the plan is the embedded results of the Python model,
   // which the engine reproduces exactly (tests/test_parity.js); any change reruns the engine.
   App.planIsDefault = function () { const p = App.state.plan; return p.paths === GAO.results.nPaths && p.seed === GAO.results.seed && canon(p.cfg) === BASE; };
   function planCache() { // the cached plan results, dropped whenever the plan's settings change
@@ -3838,8 +3832,8 @@ details.szadv { margin: 10px 0 0; }
   const V = App.views, pc = U.pct, x = U.x;
 
   // ======================= shared plan helpers =======================
-  // The client plan is the Laura Gao model: plan.js, a port of wharton-2026-gao/model/gao_model.py.
-  // With the report's assumptions every figure here is the report's (outputs/model_results.json).
+  // The client plan is the Laura Gao model: plan.js, a port of the Python model.
+  // With the report's assumptions every figure here is the report's.
   const eqShare = (w) => w.usEquity + w.intlDevEquity + w.emEquity;
   const yrs = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
   // Combined Sleeve A + Sleeve B mix in January 2028, median path (as in the WInS plan). Null while the plan
@@ -4528,7 +4522,7 @@ details.szadv { margin: 10px 0 0; }
   };
 
   // ======================= TRADING NOTES ANALYSIS DRAFT =======================
-  // Three notes in the deliverable's template (01_Trading_Notes_Analysis.md): the ★ picks, else suggested
+  // Three notes in the deliverable's template: the ★ picks, else suggested
   // ones (the ladder build, a Sleeve B buy, then a sell or rebalance if any). Facts come from the trade log
   // and the model; [brackets] mark what the team still has to write.
   App.notesPicks = function () {
@@ -4702,7 +4696,7 @@ details.szadv { margin: 10px 0 0; }
   V.DOCS = function (root) {
     const sec = (h, body) => `<section class="doc"><h2>${h}</h2>${body}</section>`, fx = (s) => `<div class="fx">${s}</div>`;
     root.innerHTML = `<div class="ph"><div><h1>Methodology</h1><p>Every formula used in the model, with its source. Click any underlined number elsewhere to see the same formula with the actual inputs.</p></div></div><div class="docs">
-      ${sec("Client plan", `<p>The client plan is the model the deliverables are built on: a line-by-line JavaScript port of a Python model, run with its configuration. Eight asset classes (U.S., international developed and emerging-market equities; 1–3 and 7–10 year Treasuries; TIPS; short investment-grade credit; cash) have lognormal yearly returns matched to each one's arithmetic expected return and volatility, correlated with each other and with the yearly change in the Treasury ladder yield. The random numbers are NumPy's (PCG64 with ziggurat normals), so with the report's assumptions, 200,000 paths and seed 7 every figure equals <code>outputs/model_results.json</code>; the tests check all of them.</p>${fx("ln(1 + rᵢ) ~ N(mᵢ, sᵢ²),   sᵢ² = ln(1 + σᵢ² / (1 + μᵢ)²),   mᵢ = ln(1 + μᵢ) − ½sᵢ²\nz = L·ε,   LLᵀ = correlation of the 8 asset classes and the yield shock (nearest valid matrix)\nyₜ₊₁ = max(yₜ + κ(θ − yₜ) + σ_y·z_y, floor),   y in January 2027 = y₀\nRung cost = 50,000 / (1 + z(m))^m,   z(m) = max(y + slope·(m − 7)/10, floor),   m = years to the payment\nCushion = cushion rate × dollars spent on rungs;   growth sleeve × (1 + Σ wᵢ,ₜ rᵢ,ₜ) each year on the glide path\nFlexibility fund F = min(max(F_min, f·B), B),   contribution = max(0, B − F),   B = growth sleeve in 2033\n2031 range(v) = 5th and 95th percentiles of the contribution over paths with |V₂₀₃₁ / v − 1| ≤ 3%, each rounded down")}<p>High certainty means at least a 99% chance that all ten payments are made, from funding that does not depend on markets: each payment is matched by a Treasury bond bought in 2027–28 and held to maturity. The scenarios apply fixed yearly returns to the same plan; the six strategies are compared on the same 100,000 paths; an invested reserve is tested on 100,000 paths of ten withdrawals.</p>`)}
+      ${sec("Client plan", `<p>The client plan is the model the deliverables are built on: a line-by-line JavaScript port of a Python model, run with its configuration. Eight asset classes (U.S., international developed and emerging-market equities; 1–3 and 7–10 year Treasuries; TIPS; short investment-grade credit; cash) have lognormal yearly returns matched to each one's arithmetic expected return and volatility, correlated with each other and with the yearly change in the Treasury ladder yield. The random numbers are NumPy's (PCG64 with ziggurat normals), so with the report's assumptions, 200,000 paths and seed 7 every figure equals the Python model's results; the tests check all of them.</p>${fx("ln(1 + rᵢ) ~ N(mᵢ, sᵢ²),   sᵢ² = ln(1 + σᵢ² / (1 + μᵢ)²),   mᵢ = ln(1 + μᵢ) − ½sᵢ²\nz = L·ε,   LLᵀ = correlation of the 8 asset classes and the yield shock (nearest valid matrix)\nyₜ₊₁ = max(yₜ + κ(θ − yₜ) + σ_y·z_y, floor),   y in January 2027 = y₀\nRung cost = 50,000 / (1 + z(m))^m,   z(m) = max(y + slope·(m − 7)/10, floor),   m = years to the payment\nCushion = cushion rate × dollars spent on rungs;   growth sleeve × (1 + Σ wᵢ,ₜ rᵢ,ₜ) each year on the glide path\nFlexibility fund F = min(max(F_min, f·B), B),   contribution = max(0, B − F),   B = growth sleeve in 2033\n2031 range(v) = 5th and 95th percentiles of the contribution over paths with |V₂₀₃₁ / v − 1| ≤ 3%, each rounded down")}<p>High certainty means at least a 99% chance that all ten payments are made, from funding that does not depend on markets: each payment is matched by a Treasury bond bought in 2027–28 and held to maturity. The scenarios apply fixed yearly returns to the same plan; the six strategies are compared on the same 100,000 paths; an invested reserve is tested on 100,000 paths of ten withdrawals.</p>`)}
       ${sec("Returns and performance", `<p>Prices are daily closes adjusted for splits and dividends. For the chosen history and frequency (q = 252 daily, 52 weekly, 12 monthly), holdings are aligned on common dates and today's weights are applied to past returns.</p>${fx("rₚ = Σ wᵢ rᵢ + w_cash · r_f/q\nσ = s(r)·√q     Sharpe = (r̄ − r_f/q)/s(r)·√q     SE(Sharpe) = √q·√[(1 + ½SR²)/T]\nSortino = (r̄ − r_f/q)·q / downside deviation     Treynor = (r̄ₚ − r_f)/βₚ\nJensen's α = α̂·q     M² = r_f + SR·σₘ     TE = s(rₚ − r_b)·√q     IR = mean(rₚ − r_b)·q / TE")}<p>Beta is the regression slope of excess returns on the market's, with its standard error, t-statistic, 95% interval and R²; the Blume adjustment is 0.67β + 0.33. The portfolio beta equals the weighted sum of holding betas.</p>`)}
       ${sec("Covariance", fx("Sample: Σ = XᵀX / (T − 1) × q\nShrinkage (Ledoit & Wolf, 2004): Σ* = δF + (1 − δ)S,  F with a constant correlation,  δ = max(0, min(1, κ̂/T))\nRecent-weighted (RiskMetrics): Σₜ = λΣₜ₋₁ + (1 − λ) rₜrₜᵀ,  λ = 0.94"))}
       ${sec("Value at Risk", `${fx("Normal: VaR = −(μh + zσ√h),   ES = −μh + σ√h · φ(z)/(1 − c)\nCornish-Fisher: z_cf = z + (z² − 1)S/6 + (z³ − 3z)K/24 − (2z³ − 5z)S²/36\nHistorical: the (1 − c) quantile of past h-day portfolio returns\nMonte Carlo: 20,000 draws of r ~ N(μh, Σh) via Cholesky, fixed seed\nKupiec (1995): LR = −2 ln[(1 − p)^(n−x) pˣ] + 2 ln[(1 − x/n)^(n−x) (x/n)ˣ] ~ χ²(1)")}<p>By default the expected return is left out (μ = 0), which is the cautious convention. Stress tests replay past events with today's holdings, or apply shocks through beta (stocks) and duration (bond funds).</p>`)}
@@ -4715,7 +4709,7 @@ details.szadv { margin: 10px 0 0; }
       ${sec("Orders: whether to trade, what and how much", `<p>Dollar target = target weight × account value. Once every Treasury rung is held, Sleeve B (everything but the rungs, cash included) is run on its own value: target = weight ÷ Sleeve B's total weight × Sleeve B now. Shares = ⌊target ÷ price⌋, whole shares. Bonds: target ÷ ((clean price + accrued interest) × 10) $1,000 bonds, to the nearest bond; if rounding up would overdraw the cash, the largest overshoots are rounded down. The price is the WInS price typed in, else the last close in the data; a bond without a typed price is priced on the Treasury curve at its maturity. Rules (IPS §15; WInS Implementation Plan §6): every target position is bought once; a Treasury rung is never sold or topped up; after the build a position is traded only when Sleeve B's equity share is more than the band (3 points) from target, or the position is above the ${pc(App.state.rules.posLimit, 0)} limit; a position not in the target is sold; a single stock above 10% of Sleeve B (IPS §15) is trimmed to target; changes under the minimum trade ($500) are skipped; if the buys would run the cash out, positions above their target are trimmed to it, largest overweight first, to pay for them; from the glide date (2 November) the target moves the glide step (5 points of Sleeve B) from the equity funds to the bond funds, pro rata; a security already traded today is not traded back the same day (no day trading). Orders are listed sells first, then Treasuries, funds and stocks. Cash after trading = cash − buys + sells − fees.</p>`)}
       ${sec("Target portfolio and allocations by risk level", `<p>The default target is the IPS table (IPS §15; WInS Implementation Plan §3): the account mirrors Year 2 of the plan, with ten U.S. Treasuries, one maturing before each $50,000 payment, at 6.8% of the account each, and Sleeve B at 65% equity (VTI for U.S. equity until the team picks its ten single stocks, VEA, VWO), 33% bonds (VGSH, TIP, VCSH) and 2% cash. The alternative is the client plan in January 2027: the rungs bought then (market value = cost of each $50,000 payment, with the cushion) and the growth sleeve's first-year mix, equities split 55/30/15 across the U.S., developed and emerging markets, bonds in 7-10 year Treasuries, and cash; a chosen share of its U.S. equity can go to the research list's Buy-rated stocks, equally weighted and each held to the size guideline. For each risk score the Optimiser reports the frontier mix with the highest expected return whose volatility stays within the band (interpolating between frontier points).</p>`)}
       ${sec("Company analysis", fx("NOPAT = EBIT(1 − t)     invested capital = equity + debt − cash     ROIC = NOPAT / invested capital\ncost of equity = r_f(10-year) + β_adj·ERP     cost of debt = interest / debt\nWACC = E/V · cost of equity + D/V · cost of debt · (1 − t)"))}
-      ${sec("Default assumptions", `<p>WInS: $300,000 of starting cash, trading 28 September to 6 November 2026, at most 200 trades, stocks at $5 or more, 20% largest holding (IPS), one stock at most 10% of Sleeve B (IPS §15). Risk-free rate 4.23% (3-month Treasury bill, 8 Oct 2026) and 10-year Treasury 5.22% for the cost of equity; equity risk premium 4.5%. Coupon Treasuries in WInS and bond funds are priced on the observed curve: 1 yr 4.44%, 2 yr 4.75%, 5 yr 4.99%, 10 yr 5.22%, 30 yr 5.60% (U.S. Treasury par curve, 8 Oct 2026; 7 years interpolated, 20 years 3 bp under the 30-year). Client plan (from <code>strategy_spec.json</code>): ${(() => { const g = G.PRT_GAO.config, a = g.assets, L = PRT.P.LABELS; return `${PRT.P.ASSETS.map((k) => `${L[k]} ${U.pct(a[k].mu, 1)} (volatility ${U.pct(a[k].sigma, 1)})`).join(", ")}, all arithmetic; Treasury ladder yield ${U.pct(g.rates.y0, 2)} in January 2027, drifting toward ${U.pct(g.rates.theta, 1)} at ${U.pct(g.rates.kappa, 0)} a year with ${U.pct(g.rates.sigma, 2)} volatility; U.S. inflation ${U.pct(g.inflation.us, 1)}, Taiwan ${U.pct(g.inflation.taiwan, 1)}`; })()}. All can be changed.</p>`)}
+      ${sec("Default assumptions", `<p>WInS: $300,000 of starting cash, trading 28 September to 6 November 2026, at most 200 trades, stocks at $5 or more, 20% largest holding (IPS), one stock at most 10% of Sleeve B (IPS §15). Risk-free rate 4.23% (3-month Treasury bill, 8 Oct 2026) and 10-year Treasury 5.22% for the cost of equity; equity risk premium 4.5%. Coupon Treasuries in WInS and bond funds are priced on the observed curve: 1 yr 4.44%, 2 yr 4.75%, 5 yr 4.99%, 10 yr 5.22%, 30 yr 5.60% (U.S. Treasury par curve, 8 Oct 2026; 7 years interpolated, 20 years 3 bp under the 30-year). Client plan: ${(() => { const g = G.PRT_GAO.config, a = g.assets, L = PRT.P.LABELS; return `${PRT.P.ASSETS.map((k) => `${L[k]} ${U.pct(a[k].mu, 1)} (volatility ${U.pct(a[k].sigma, 1)})`).join(", ")}, all arithmetic; Treasury ladder yield ${U.pct(g.rates.y0, 2)} in January 2027, drifting toward ${U.pct(g.rates.theta, 1)} at ${U.pct(g.rates.kappa, 0)} a year with ${U.pct(g.rates.sigma, 2)} volatility; U.S. inflation ${U.pct(g.inflation.us, 1)}, Taiwan ${U.pct(g.inflation.taiwan, 1)}`; })()}. All can be changed.</p>`)}
       ${sec("References", `<p>Markowitz (1952); Tobin (1958); Sharpe (1964, 1966); Treynor (1965); Jensen (1968); Blume (1975); Vasicek (1977); Black &amp; Litterman (1992); Kupiec (1995); Zangari (1996); Marsaglia &amp; Tsang (2000); He &amp; Litterman (1999); Lo (2002); Ledoit &amp; Wolf (2004); Idzorek (2005); Choueifaty &amp; Coignard (2008); O'Neill (2014); Maillard, Roncalli &amp; Teiletche (2010); Griveau-Billion, Richard &amp; Roncalli (2013); Stellato et al. (2020); Koller, Goedhart &amp; Wessels, <i>Valuation</i>; Jorion, <i>Value at Risk</i>; Elton, Gruber, Brown &amp; Goetzmann, <i>Modern Portfolio Theory and Investment Analysis</i>; Fabozzi, <i>Bond Markets, Analysis and Strategies</i>.</p>`)}
     </div>`;
   };
@@ -4794,7 +4788,7 @@ details.szadv { margin: 10px 0 0; }
     ];
     const acts = (r) => `<span class="rsa"><button class="lnk" data-redit="${rows.indexOf(r)}">Edit</button> · <button class="lnk" data-rsize="${U.esc(r.t)}">Size</button>${r.rating === "Short" || r.rating === "Exclude" ? "" : ` · <button class="lnk" data-radd="${U.esc(r.t)}" title="Add the suggested size to the target portfolio; Trades then shows the order">Add to target</button>`} · <button class="lnk" data-rdel="${rows.indexOf(r)}">Remove</button></span>`;
     const detail = (r) => { const fl = App.researchFlags(r, st.get(r.t)); const bits = [r.risks ? `<span><b>Key risks:</b> ${U.esc(r.risks)}</span>` : "", r.fcNote ? `<span class="muted">Forecast: ${U.esc(r.fcNote)}.</span>` : "", r.notes ? `<span class="muted">${U.esc(r.notes)}</span>` : "", r.by || r.src ? `<span class="muted">${U.esc([r.by ? "by " + r.by : "", r.src].filter(Boolean).join(" · "))}</span>` : ""].filter(Boolean).join(" "); return `<div class="rsd">${acts(r)}${fl.length ? `<span class="rsf">${fl.join("")}</span>` : ""}${bits}</div>`; };
-    const tbl = shown.length ? `<div class="tw"><table class="tbl rs"><thead><tr>${cells.map((c) => `<th class="${c.n ? "n" : ""}" ${c.tip ? `title="${U.esc(c.tip)}"` : ""}>${c.h}</th>`).join("")}</tr></thead><tbody>${shown.map((r) => `<tr class="rsm">${cells.map((c) => `<td class="${c.n ? "n" : ""}">${c.f(r)}</td>`).join("")}</tr><tr class="rsx"><td colspan="${cells.length}">${detail(r)}</td></tr>`).join("")}</tbody></table></div>` : U.empty(rows.length ? "Nothing with this rating" : "No candidates yet", "Add candidates one at a time, or paste rows from a spreadsheet or from Claude using the column template.");
+    const tbl = shown.length ? `<div class="tw"><table class="tbl rs"><thead><tr>${cells.map((c) => `<th class="${c.n ? "n" : ""}" ${c.tip ? `title="${U.esc(c.tip)}"` : ""}>${c.h}</th>`).join("")}</tr></thead><tbody>${shown.map((r) => `<tr class="rsm">${cells.map((c) => `<td class="${c.n ? "n" : ""}">${c.f(r)}</td>`).join("")}</tr><tr class="rsx"><td colspan="${cells.length}">${detail(r)}</td></tr>`).join("")}</tbody></table></div>` : U.empty(rows.length ? "Nothing with this rating" : "No candidates yet", "Add candidates one at a time, or paste rows from a spreadsheet using the column template.");
     const cover = `<div class="lbl" style="margin-top:0">Buy and Hold stocks by sector</div><div class="bars">${Object.entries(secs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="brow"><span>${U.esc(k)}</span>${U.bar(v, Math.max(...Object.values(secs)))}<b>${v}</b></div>`).join("") || '<p class="help">None yet.</p>'}</div>
       ${missing.length ? `<p class="help"><b>No candidates yet in:</b> ${missing.map((s) => `<button class="lnk" data-find="${s}">${s}</button>`).join(", ")}. Each link ranks that sector's stocks by how much they would improve the portfolio.</p>` : ""}
       ${topSec && stocksN >= 3 && topSec[1] / stocksN >= 0.4 ? `<p class="help"><b class="neg">${topSec[1]} of ${stocksN} stocks are ${topSec[0]}.</b> Judges look for appropriate diversification; find alternatives in other sectors before investing, so the portfolio does not need to be reshuffled later.</p>` : ""}
