@@ -3,6 +3,16 @@ Read it, run it, check it — no reuse rights granted
 
 Copyright (c) 2026 Leo Y. Zhang. All rights reserved.
 
+THIRD-PARTY CONTENT, AND WHAT THIS LICENCE DOES NOT COVER
+
+The typefaces in `fonts/` are under the SIL Open Font License 1.1, whose text stands
+beside them. The weather data in `rain.html` and `tests/data/rain_numbers.json` come
+from Open-Meteo (CC BY 4.0) and from the Environment Agency (Open Government Licence
+v3.0). The share prices in `wharton/index.html` come from Yahoo Finance and belong to
+their providers.
+
+Nothing below applies to it, and nothing below limits what its own licence allows.
+
 ================================================================================
 1. AUTHORSHIP AND OWNERSHIP
 ================================================================================
