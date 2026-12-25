@@ -4,6 +4,8 @@ Whoever serves a letter, a picture or a script learns the address of every
 visitor, and the site says that nobody watches. A link that a visitor clicks is
 free to lead anywhere.
 
+What a script loads is not seen here. The pages of the menu have no script.
+
 Standard library only:  python -m unittest discover -s tests -v
 """
 
@@ -54,7 +56,7 @@ def loaded(path):
 
 class OnlyOwnFiles(unittest.TestCase):
     def test_every_file_a_page_loads_is_in_this_repository(self):
-        pages = sorted(ROOT.glob("*.html")) + sorted(ROOT.glob("*/index.html")) + sorted(ROOT.glob("*.css"))
+        pages = sorted(ROOT.rglob("*.html")) + sorted(ROOT.rglob("*.css"))
         self.assertGreater(len(pages), 9)
         wrong, seen = [], 0
         for page in pages:
