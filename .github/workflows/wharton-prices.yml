@@ -1,11 +1,8 @@
 name: Wharton model prices
 
-# Every weekday after the U.S. close: swap the latest daily closes into wharton/index.html (the
-# team's locked copy of the Wharton portfolio model: the model is encrypted, the prices are not),
-# check that the page still loads, commit it and republish the site. Run it by hand from the Actions
-# tab for prices on demand. No token or passphrase is needed: the workflow only writes to this
-# repository. The model itself is locked and copied here from the WhartonInvestmentChallenge
-# repository whenever it changes.
+# Swaps the latest daily closes into wharton/index.html (the Wharton portfolio model), checks that the page
+# still loads, commits it and republishes the site. Switched off since December 2026: the portfolio is frozen.
+# No token is needed: the workflow only writes to this repository.
 
 on:
   schedule:

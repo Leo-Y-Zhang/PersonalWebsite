@@ -1,12 +1,11 @@
-"""Refresh the prices inside wharton/index.html, the team's copy of the Wharton portfolio model.
+"""Refresh the prices inside wharton/index.html, the Wharton portfolio model.
 
-The page is a locked, self-contained build of PortfolioModel.html from the (private)
-WhartonInvestmentChallenge repository: the model is encrypted and opens only with the team passphrase,
-and the price history is embedded readably as `window.PRT_DATA={...};`. This script swaps in the latest
-daily closes without touching anything else on the page, so the team's link stays current without the
-passphrase or a token for the private repository. It is run by .github/workflows/wharton-prices.yml.
+The page is a self-contained build of the team's portfolio model, open since the competition was submitted
+(December 2026), with the price history embedded as `window.PRT_DATA={...};`. This script swaps in the latest
+daily closes without touching anything else on the page. .github/workflows/wharton-prices.yml ran it every
+weekday; it is switched off, because the portfolio is frozen, so the prices end on 21 December 2026.
 
-make_data.py and refresh_prices.py next to this file are copies of portfolio-model/tools/ in that
+make_data.py and refresh_prices.py next to this file are copies from the team's own
 repository; keep them in step when they change there.
 
   python3 tools/wharton/update_page.py                 # refresh wharton/index.html in place
@@ -36,7 +35,7 @@ def as_of(data_js):
 
 
 def check_page(path):
-    """Load the page in headless Chromium with no errors. A locked page (the usual case) must show its
+    """Load the page in headless Chromium with no errors. A locked page (as until December 2026) must show its
     lock form and hold a readable price snapshot; a plain one must render, decode its data and size a trade.
     The locked model itself is checked on the same prices by the private repository's daily run."""
     from playwright.sync_api import sync_playwright
