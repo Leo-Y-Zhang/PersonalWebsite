@@ -4250,7 +4250,7 @@ details.szadv { margin: 10px 0 0; }
     const ny = parts({ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short" }), ymd = `${ny.year}-${ny.month}-${ny.day}`;
     const at = (h, m) => new Date(Date.UTC(+ny.year, +ny.month - 1, +ny.day, h - off, m)), loc = (d) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     const weekend = ["Sat", "Sun"].includes(ny.weekday), holiday = A.holiday(ymd), shut = A.closesEarly(ymd) ? 13 : 16, mins = +ny.hour * 60 + +ny.minute, here = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    return { ymd, weekend, holiday, open: off != null ? loc(at(9, 30)) : "", close: off != null ? loc(at(16, 0)) : "", state: weekend || holiday ? "closed" : ymd >= "2028" ? "unknown" : mins < 570 ? "before" : mins >= shut * 60 ? "after" : "open", here: here.replace(/_/g, " "), sameZone: here === "America/New_York" };
+    return { ymd, weekend, holiday, open: off != null ? loc(at(9, 30)) : "", close: off != null ? loc(at(shut, 0)) : "", shut: `${shut - 12} p.m.`, state: weekend || holiday ? "closed" : ymd >= "2028" ? "unknown" : mins < 570 ? "before" : mins >= shut * 60 ? "after" : "open", here: here.replace(/_/g, " "), sameZone: here === "America/New_York" };
   };
   App.NO_BOND_DAYS = { "2026-10-12": "Columbus Day: U.S. stock markets are open, but the bond market is closed, so place no Treasury orders today." };
 
@@ -4445,7 +4445,7 @@ details.szadv { margin: 10px 0 0; }
     ], s.rows);
     const ticket = steps.length ? steps.map((s, i) => `<div class="step"><div class="sh"><span class="sn">${i + 1}</span><b>${s.h}</b><span class="help">${s.how}</span></div>${stepTable(s)}</div>`).join("") : "";
     const stale = Z.lines.some((o) => o.ok && o.d && !App.typedPx(o.t) && D.has(o.t));
-    const hoursTxt = clock.open ? `U.S. market hours: 9:30 a.m.–4 p.m. New York time${clock.sameZone ? "" : ` = <b>${clock.open}–${clock.close}</b> your time (${U.esc(clock.here)})`}.` : "U.S. market hours: 9:30 a.m.–4 p.m. New York time.";
+    const hoursTxt = clock.open ? `U.S. market hours: 9:30 a.m.–${clock.shut} New York time${clock.sameZone ? "" : ` = <b>${clock.open}–${clock.close}</b> your time (${U.esc(clock.here)})`}.` : `U.S. market hours: 9:30 a.m.–${clock.shut} New York time.`;
     const nowTxt = clock.weekend ? " Markets are closed today (weekend)." : clock.holiday ? " Markets are closed today (U.S. holiday)." : clock.state === "unknown" ? "" : clock.state === "open" ? " The market is open now." : clock.state === "before" ? " The market has not opened yet." : " The market has closed for today; orders placed now fill at the next open.";
     const noBond = App.NO_BOND_DAYS[clock.ymd];
     const cal = App.TRADE_CAL.map(([d0, d1, h, n]) => { const past = d1 < Z.today, now = d0 <= Z.today && Z.today <= d1; return `<div class="dl ${past ? "past" : ""} ${now ? "next" : ""}"><span class="d">${d0 === d1 ? `${wday(d0)} ${U.date(d0)}` : `${U.date(d0).replace(/ \d{4}$/, "")} – ${U.date(d1)}`}</span><span><b>${h}</b><span class="nm" style="max-width:none;white-space:normal">${n}</span></span><span class="left">${past ? "done" : now ? "now" : ((n) => (n === 1 ? "tomorrow" : `${n} days`))(Math.round((Date.parse(d0) - Date.parse(Z.today)) / 864e5))}</span></div>`; }).join("");
