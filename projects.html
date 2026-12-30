@@ -79,10 +79,11 @@
     <dd>Climate early warnings from a two-person team: twenty London sites scored for flood, heat, smog and storm risk 0&ndash;100
     on one Raspberry Pi, an explainable anomaly model and
     data-source provenance: a reading is labelled <em>hardware</em> only
-    when a physical sensor produced it, and none is attached yet. A replay of London&rsquo;s July 2021 flash flood
+    when a physical sensor produced it. The first sensor node has so far had one small indoor test, in a
+    box of water. A replay of London&rsquo;s July 2021 flash flood
     shows what the public weather grid missed, and <a href="rain.html">a five-year study</a>
-    shows that it usually does. 807 automated tests and a one-command
-    judge validation passing 5/5 (16 December 2026).</dd>
+    shows that it usually does. 1,151 automated tests (28 December 2026) and a one-command
+    judge validation.</dd>
   </dl>
 </div></section>
 
@@ -119,6 +120,13 @@
     that lands on an impossible value while it tunes itself must try again in a new direction. That had
     stopped working: in my test with known answers, 221 of 224 chains froze before the fix and none
     after it.</dd>
+
+    <dt><a href="https://github.com/reason-machines/reason-network/pull/231">Reason Network</a> <span class="lang">Rust</span></dt>
+    <dd>A fifth merged pull request, in a tool that lets a team’s coding agents talk to each other
+    (<a href="https://github.com/reason-machines/reason-network/pull/231">#231</a>, December 2026). On Windows its Antigravity helper stopped at every
+    start, because it did not look for the batch file that Antigravity ships. Finding the file was not
+    enough: Rust refuses to pass text with line breaks to a batch file, and the helper’s messages have
+    them. The fix runs the program that the batch file names. It came out in version 0.12.20.</dd>
   </dl>
 </div></section>
 
