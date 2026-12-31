@@ -88,9 +88,9 @@ def credited(extensions):
 
 
 def claimed(home):
-    """{sequence: terms} as the rows and lines of the home page name them."""
+    """{sequence: terms} as the home page names them: from the link to the next such link or the end of the row or line."""
     out = {}
-    for name, rest in re.findall(r'<a href="https://oeis\.org/(A\d{6})">\1</a>(.*?)(?:</tr>|</li>)', home, re.S):
+    for name, rest in re.findall(r'<a href="https://oeis\.org/(A\d{6})">\1</a>(.*?)(?=<a href="https://oeis\.org/|</tr>|</li>)', home, re.S):
         out.setdefault(name, []).append(indices(re.sub(r"<[^>]+>", " ", rest)))
     return out
 

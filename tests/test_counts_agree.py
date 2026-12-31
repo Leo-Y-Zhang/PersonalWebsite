@@ -8,6 +8,7 @@ the day beside the number says when somebody did.
 Standard library only:  python -m unittest discover -s tests -v
 """
 
+import json
 import re
 import sys
 import unittest
@@ -15,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from check_live import BISHOPS, indices  # noqa: E402
+from check_live import BISHOPS, claimed, indices  # noqa: E402
 
 HOME = (ROOT / "index.html").read_text(encoding="utf-8")
 NOTES = (ROOT / "projects.html").read_text(encoding="utf-8")
@@ -43,19 +44,17 @@ class OeisCount(unittest.TestCase):
 
     def test_a_count_beside_terms_is_the_number_of_these_terms(self):
         """The live check compares the terms themselves and the total, so with this every count is held."""
-        said, table = one(r"<caption>Seven extended sequences, (\d+) terms, .*?<tbody>(.*?)</tbody>", HOME)
-        rows = re.findall(r"<td>(a\([^<]*)</td><td>(\d+)</td>", table)
-        self.assertEqual([len(indices(terms)) for terms, _ in rows], [int(count) for _, count in rows])
-        total = sum(int(count) for _, count in rows)
         vdw, rado, bishops, extended, erdos = re.findall(
             r"<li>(.*?)</li>", one(r'<ul class="math-lines">(.*?)</ul>', HOME), re.S)
         self.assertIn(": 5 terms", vdw)                     # FiveNumbers below counts the rows
         self.assertIn(", %d terms" % len(indices(rado)), rado)
         self.assertIn(" terms in %d sequences" % len(BISHOPS), bishops)
-        self.assertIn(": %d terms in %d sequences" % (total, len(rows)), extended)
+        seven = claimed("<li>" + extended + "</li>")
+        total = sum(len(terms) for places in seven.values() for terms in places)
+        self.assertEqual(len(seven), 7)
+        self.assertIn(": %d terms in %d sequences" % (total, len(seven)), extended)
+        self.assertEqual(int(one(r">(\d+) more terms</a> in seven sequences", HOME)), total)
         self.assertIn(", %d terms" % len(indices(erdos)), erdos)
-        self.assertEqual((int(said), len(rows)), (total, 7))
-        self.assertEqual(int(one(r"(\d+) new terms across these seven sequences", HOME)), total)
 
     def test_the_top_of_the_page_and_the_notes_repeat_it(self):
         top = one(r"<dt>(\d+) terms</dt><dd>accepted into [^<]*"
@@ -85,6 +84,13 @@ class Notes(unittest.TestCase):
         note = (ROOT / "bishops.html").read_text(encoding="utf-8")
         quoted = set(re.findall(r'<span data-n="A291595\.11 int">([\d,]+)</span>', note))
         self.assertEqual({one(r'<a href="bishops\.html">Turn the board 45 degrees</a></dt><dd>[^<]*? ([\d,]{9,}) sets of squares', HOME)}, quoted)
+
+
+    def test_the_count_of_the_three_methods_is_the_published_term(self):
+        """The study's copy names it A290719 a(11): the black squares of the 11 by 11 board."""
+        numbers = json.loads((ROOT / "tests" / "data" / "bishop_numbers.json").read_text(encoding="utf-8"))["numbers"]
+        said = one(r"these choices of black squares on an 11 by 11 board\. All three give ([\d,]+)\.", HOME)
+        self.assertEqual(int(said.replace(",", "")), numbers["A290719.11"])
 
 
 class Styles(unittest.TestCase):

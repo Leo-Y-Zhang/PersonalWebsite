@@ -1,15 +1,16 @@
 name: Still true
 
-# The tests compare the pages with each other. Once a week this compares them with the export of the OEIS, with
-# GitHub and with the servers behind the links. Red means: a number or a link on the site is old
-# (the log names it), or the other side did not answer in three tries.
+# The tests compare the pages with each other. Once a week, and before a change of the two pages that hold
+# most of the numbers, this compares them with the export of the OEIS, with GitHub and with the servers behind
+# the links. Red means: a number or a link on the site is old (the log names it), or the other side did not
+# answer in three tries.
 
 on:
   schedule:
     - cron: "17 9 * * 3"
   workflow_dispatch:
   pull_request:
-    paths: [tools/check_live.py, .github/workflows/still-true.yml]
+    paths: [index.html, vdw.html, tools/check_live.py, .github/workflows/still-true.yml]
 
 permissions:
   contents: read
