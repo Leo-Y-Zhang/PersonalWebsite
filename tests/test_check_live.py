@@ -54,7 +54,7 @@ class World:
             return {"total_count": self.found}
         return {"merged_at": self.merged, "user": {"login": self.author}}
 
-    def ask(self, url):
+    def ask(self, url, read=False):
         return (None, "") if any(name in url for name in self.down) else (self.codes.get(url, 200), "")
 
     def verdict(self):
@@ -110,7 +110,7 @@ class WholeProgram(unittest.TestCase):
         self.assertIn(doi, HOME + "".join(p.read_text(encoding="utf-8") for p in ROOT.glob("*.html")))
         asked = []
 
-        def ask(url):
+        def ask(url, read=False):
             asked.append(url)
             return {doi: (302, there), "https://zenodo.org/robots.txt": (200, self.rules), there: (404, "")}.get(url, (200, ""))
 
@@ -124,7 +124,7 @@ class WholeProgram(unittest.TestCase):
     def test_a_robots_file_that_is_broken_is_silence_and_is_asked_for_once(self):
         self.world.codes = {"https://github.com/robots.txt": 503}
         asked, real = [], self.world.ask
-        self.world.ask = lambda url: asked.append(url) or real(url)
+        self.world.ask = lambda url, read=False: asked.append(url) or real(url)
         self.expect(2, "NO ANSWER:", "github.com: no answer for its robots.txt")
         self.assertEqual([u for u in asked if "//github.com" in u], ["https://github.com/robots.txt"])
 
@@ -184,7 +184,7 @@ class Parts(unittest.TestCase):
         page = {"a.html": " ".join('<a href="https://%s/%s">.</a>' % (h, p) for h in ("none.org", "shut.org", "some.org") for p in ("1", "2#x"))}
         asked = []
 
-        def ask(url):
+        def ask(url, read=False):
             asked.append(url)
             return {"none.org": (404, ""), "shut.org": (403, ""), "some.org": (200, "User-agent: *\nDisallow: /1")}[
                 url.split("/")[2]] if url.endswith("robots.txt") else (200, "")
@@ -193,6 +193,31 @@ class Parts(unittest.TestCase):
             self.assertEqual(check_live.look_at_links(page, ask), ([], []))
         self.assertEqual(sorted(u for u in asked if "robots" not in u), ["https://none.org/1", "https://none.org/2", "https://some.org/2"])
         self.assertIn("closed to programs: shut.org (2), some.org (1)", out.getvalue())
+
+    def test_the_way_of_a_link(self):
+        """One page links to https://a.org/x; `web` is what the servers say, and all else is a plain 200."""
+        x, robots = "https://a.org/x", "https://a.org/robots.txt"
+        shut = (200, "User-agent: *\nDisallow: /x")
+        for web, dead, silent, shown in [
+                ({x: (308, "y z"), "https://a.org/y%20z": (404, "")}, 1, 0, "1 answered"),
+                ({x: (307, "//b.org/\u00c3\u00a9#here"), "https://b.org/%C3%A9": (410, "")}, 1, 0, "1 answered"),
+                ({x: (301, "/y"), "https://a.org/y": (303, "http://b.org/z"), "http://b.org/z": (404, "")}, 1, 0, "1 answered"),
+                ({x: (302, "https://[bad/z")}, 0, 1, "a redirect to https://[bad/z"), ({x: (302, "file:///etc/passwd")}, 0, 1, "file:"),
+                ({x: (None, "")}, 0, 1, x), ({x: (302, "")}, 0, 0, x + " (302)"), ({x: (301, x)}, 0, 0, x + " (301)"),
+                ({robots: shut}, 0, 0, "programs: a.org (1)"), ({robots: (None, "")}, 0, 1, "robots.txt"),
+                ({robots: (301, "https://b.org/rules"), "https://b.org/rules": (308, "r2"), "https://b.org/r2": shut}, 0, 0, "programs: a.org (1)"),
+                ({robots: (302, "https://[bad/z")}, 0, 1, "robots.txt"), ({robots: (301, robots)}, 0, 0, "programs: a.org (1)")]:
+            asked = []
+
+            def ask(url, read=False):
+                asked.append(url)
+                return web.get(url, (200, "" if not read else "User-agent: *\nDisallow:"))
+
+            with self.subTest(web=web), mock.patch("sys.stdout", io.StringIO()) as out:
+                faults, quiet = check_live.look_at_links({"a.html": '<a href="%s">.</a>' % x}, ask)
+                self.assertEqual((len(faults), len(quiet)), (dead, silent))
+                self.assertIn(shown, out.getvalue() + "".join(quiet))
+                self.assertEqual(x in asked, "robots.txt" not in shown and "a.org (1)" not in shown)
 
     def test_three_tries_under_its_own_name(self):
         seen = []
@@ -229,7 +254,7 @@ class Parts(unittest.TestCase):
             threading.Thread(target=server.serve_forever, daemon=True).start()
             here = "http://127.0.0.1:%d" % server.server_port
             self.assertEqual([check_live.ask(here + path) for path in ("/gone", "/old", "/new")], [(410, ""), (301, "/new"), (200, "")])
-            self.assertFalse(check_live.may_ask(check_live.rules_in(check_live.ask(here + "/robots.txt")[1]), here + "/a"))
+            self.assertFalse(check_live.may_ask(check_live.rules_in(check_live.ask(here + "/robots.txt", read=True)[1]), here + "/a"))
             server.shutdown()
 
 

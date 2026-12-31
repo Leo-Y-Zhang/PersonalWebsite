@@ -22,6 +22,7 @@ import http.client
 import json
 import os
 import re
+import string
 import sys
 import time
 import urllib.error
@@ -156,18 +157,37 @@ class Stay(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def ask(url, tries=3):
-    """(status, text of a robots.txt or where a redirect leads); (None, "") when nobody answers, three times."""
+def ask(url, read=False, tries=3):
+    """(status, where a redirect leads or, if asked to read, the text); (None, "") when nobody answers, three times."""
     for left in reversed(range(tries)):
         try:
             with urllib.request.build_opener(Stay).open(urllib.request.Request(url, headers=AGENT), timeout=25) as r:
-                return r.status, r.read(512_000).decode("utf-8-sig", "replace") if url.endswith("/robots.txt") else ""
+                return r.status, r.read(512_000).decode("utf-8-sig", "replace") if read else ""
         except urllib.error.HTTPError as e:
             return e.code, e.headers.get("Location") or ""
         except (OSError, ValueError, http.client.HTTPException):
             if left:
                 time.sleep(10)
     return None, ""
+
+
+def follow(url, ask, may=lambda url: True, read=False):
+    """(status, text) at the end of the way; (None, "") when `may` closes an address on it."""
+    for _ in range(8):
+        if not may(url):
+            return None, ""
+        code, text = ask(url, read)
+        if code is None:
+            raise CannotLook(url)
+        if code not in MOVED or not text:
+            return code, text
+        try:                            # a header is read as Latin-1, so its signs are written as these bytes again
+            url = quote(urljoin(url, text), safe=string.punctuation, encoding="latin-1").split("#")[0]
+        except ValueError:
+            url = ""
+        if not url.startswith(("https://", "http://")):
+            raise CannotLook("a redirect to " + text)
+    return code, ""
 
 
 def plain(text):
@@ -216,42 +236,30 @@ def look_at_links(pages, ask):
             where.setdefault(html.unescape(url).split("#")[0], name)
 
     def rules_of(host):
-        code, text = ask("https://%s/robots.txt" % host)
-        for _ in range(5):
-            if code not in MOVED:
-                break
-            code, text = ask(urljoin("https://%s/robots.txt" % host, text))
-        if code is None or code >= 500:
+        try:
+            code, text = follow("https://%s/robots.txt" % host, ask, read=True)
+        except CannotLook:
             return SILENT
-        return rules_in(text) if code == 200 else [] if code in (404, 410) else None        # any other answer is a "no"
+        return SILENT if code >= 500 else rules_in(text) if code == 200 else [] if code in (404, 410) else None    # else a "no"
 
-    def look(url):
-        """The status at the end of the way; None when a server on it is closed to programs."""
-        for _ in range(8):
-            host = urlsplit(url).netloc
-            if host not in rules:
-                rules[host] = rules_of(host)
-            if rules[host] == SILENT:
-                raise CannotLook("%s: no answer for its robots.txt" % host)
-            if not may_ask(rules[host], url):
-                closed[host] += 1
-                return None
-            code, to = ask(url)
-            if code is None:
-                raise CannotLook(url)
-            if code not in MOVED or not to:
-                return code
-            url = urljoin(url, to).split("#")[0]
-        return code
+    def may(url):
+        host = urlsplit(url).netloc
+        if host not in rules:
+            rules[host] = rules_of(host)
+        if rules[host] == SILENT:
+            raise CannotLook("%s: no answer for its robots.txt" % host)
+        is_open = may_ask(rules[host], url)
+        closed[host] += not is_open
+        return is_open
 
     silent = []
     for url in where:
         try:
-            codes[url] = look(url)
+            codes[url] = follow(url, ask, may)[0]
         except CannotLook as e:
             silent.append("%s links to %s (%s)" % (where[url], url, e))
     print("links: %d addresses, %d answered; closed to programs: %s" % (
-        len(where), sum(c is not None for c in codes.values()), ", ".join("%s (%d)" % host for host in sorted(closed.items())) or "none"))
+        len(where), sum(c is not None for c in codes.values()), ", ".join("%s (%d)" % host for host in sorted((+closed).items())) or "none"))
     odd = sorted((c, u) for u, c in codes.items() if c not in (None, 200, 404, 410))
     print("links: neither yes nor no: %s" % (", ".join("%s (%d)" % (u, c) for c, u in odd) or "none"))
     return ["%s links to %s: %d" % (where[u], u, c) for u, c in codes.items() if c in (404, 410)], silent
