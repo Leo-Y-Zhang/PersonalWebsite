@@ -420,8 +420,8 @@ details.bibtex pre { margin-top: 0.5rem; white-space: pre; overflow-wrap: normal
 .spikes text { fill: var(--ink); font-size: 15px; }
 .spikes .mm { font-size: 17px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
 .spikes .low { fill: var(--slate); font-variant-numeric: lining-nums tabular-nums; }
-.key.alone { background: var(--navy); }
-.key.grid { background: var(--ochre); }
+.key.alone { background: var(--navy); print-color-adjust: exact; }
+.key.grid { background: var(--ochre); print-color-adjust: exact; }
 /* A board before and after a turn, and small boards with some squares chosen. */
 .turned, .choices { margin: 0 0 1.75rem; }
 .boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 5vw, 3rem); max-width: 37rem; }

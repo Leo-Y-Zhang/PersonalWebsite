@@ -56,19 +56,21 @@ def spike(kind, x, y, mm):
 
 
 def draw(gauges):
-    """North first, so that a spike stands in front of what lies behind it."""
+    """North first, so that a spike stands in front of what lies behind it; the short spikes of the grid stand in front of all."""
     out = ['<path class="river" d="M%s"/>' % " ".join("%.1f %.1f" % place(*p) for p in THAMES)]
+    low = []
     for name, lat, lon, gauge, grid in gauges:
         x, y = place(lat, lon)
         out.append('<circle cx="%.1f" cy="%.1f" r="1.8"/>' % (x, y))
-        out.append(spike("gauge", x - 8, y, gauge) + spike("grid", x, y, grid))
+        out.append(spike("gauge", x - 8, y, gauge))
+        low.append(spike("grid", x, y, grid))
         if name in NAMED:
             anchor, dx, dy = NAMED[name]
             out.append('<text x="%.1f" y="%.1f" text-anchor="%s">%s</text><text class="mm" x="%.1f" y="%.1f" text-anchor="%s">%.1f mm</text>'
                        % (x + dx, y + dy, anchor, name, x + dx, y + dy + 18, anchor, gauge))
             if gauge == max(g[3] for g in gauges):
                 out.append('<text class="low" x="%.1f" y="%.1f">grid: %.1f mm</text>' % (x + dx, y + dy + 37, grid))
-    return "".join(out)
+    return "".join(out + low)
 
 
 def main(checkout):

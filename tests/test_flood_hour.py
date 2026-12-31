@@ -39,9 +39,21 @@ class FloodHour(unittest.TestCase):
         self.assertIn("recorded %.2f mm between 4 and 5 pm. The public weather grid showed %.1f mm" % tuple(putney[0][3:]), HOME)
 
     def test_the_caption_counts_the_gauges_and_the_highest_grid_value(self):
-        count, most = re.search(r"the (\d+) rain gauges.*?never more than ([\d.]+) mm", HOME, re.S).groups()
-        self.assertEqual(int(count), len(DATA["gauges"]))
+        count, of, most = re.search(r"the (\d+) of the study’s (\d+) rain gauges.*?never more than ([\d.]+) mm", HOME, re.S).groups()
+        self.assertEqual((int(count), int(of)), (len(DATA["gauges"]), NUMBERS["gauges"]))
         self.assertEqual(float(most), max(g[4] for g in DATA["gauges"]))
+
+    def test_the_words_for_a_screen_reader_name_the_same_numbers(self):
+        label = re.search(r'<svg class="spikes"[^>]*aria-label="([^"]+)"', HOME).group(1)
+        said = re.findall(r"([A-Z][a-z]+(?: [A-Z][a-z]+)?) with ([\d.]+) mm", label)
+        top = sorted(DATA["gauges"], key=lambda g: -g[3])[:3]
+        self.assertEqual(said, [(g[0], "%.1f" % g[3]) for g in top])
+
+    def test_the_hour_in_the_caption_is_the_hour_of_the_readings(self):
+        """British summer time is an hour ahead of UTC."""
+        end = int(DATA["hour_end_utc"][11:13]) + 1 - 12
+        self.assertIn("flash flood of 12 July 2021, from %d to %d pm," % (end - 1, end), HOME)
+        self.assertEqual((DATA["hour_end_utc"], flood.HOUR_END), ("2021-07-12T16:00", "2021-07-12T16:00"))
 
 
 if __name__ == "__main__":
