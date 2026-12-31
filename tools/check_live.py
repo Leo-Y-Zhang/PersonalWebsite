@@ -3,13 +3,14 @@
 The tests hold the pages to each other and to copies of the studies. A number that was right on
 the day it was typed can grow old in every place at once, and no test sees that. This does:
 
-  the count      terms that the OEIS credits to the author in the sequences below, against the home page
+  the count      terms that the OEIS credits to the author in the sequences below, against the home page:
+                 the total, and for each sequence that the page names the very terms it names
   the table      every value in vdw.html against the entry, which also finds a term added since
-  the merges     each merged pull request that the home page counts, against GitHub
-  the links      every address outside the site; only "not found" and "gone" count as dead. A server
-                 whose robots.txt asks programs to stay away, or to wait, is left alone
+  the merges     each pull request that the home page counts, against GitHub: merged, and the author's
+  the links      every address outside the site; "not found" and "gone" count as dead. An address that
+                 the server's robots.txt closes to programs, or a server that asks them to wait, is left alone
 
-    python3 tools/check_live.py            exit 0 = true, 1 = something is not, 2 = could not look
+    python3 tools/check_live.py            exit 0 = true, 1 = something is not, 2 = somebody did not answer
 
 The entries come from github.com/oeis/oeisdata, the export that the OEIS publishes itself (CC BY-SA 4.0).
 It can be a day behind. oeis.org is not asked: its robots.txt closes the search to programs.
@@ -17,6 +18,7 @@ Standard library only.
 """
 
 import html
+import http.client
 import json
 import os
 import re
@@ -24,21 +26,23 @@ import sys
 import time
 import urllib.error
 import urllib.request
-import urllib.robotparser
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 AUTHOR = "Leo Y. Zhang"
+LOGIN = "Leo-Y-Zhang"
 NAME = "site-link-check"
 AGENT = {"User-Agent": NAME + "/1.0"}
 EXPORT = "https://raw.githubusercontent.com/oeis/oeisdata/main/seq/%s/%s.seq"
 # The sequences behind the count. Two more, A006672 and A389334, hold terms copied from the literature: not
-# counted. A term in a sequence that is not named here goes unnoticed.
-OURS = ("A217005 A217007 A217058 A217059 A217236 A250026 A398541 "
-        "A289145 A289169 A290719 A290769 A290783 A291595 A381795 "
-        "A319381 A323586 A325555 A325556 A337114 A347414 A353403").split()
+# counted. A term in a sequence that is not named here goes unnoticed. The home page gives the seven bishop
+# sequences as one line, so for them only the total can be compared.
+BISHOPS = "A289145 A289169 A290719 A290769 A290783 A291595 A381795".split()
+NAMED = ("A217005 A217007 A217058 A217059 A217236 A250026 A398541 "
+         "A319381 A323586 A325555 A325556 A337114 A347414 A353403").split()
 
 
 class CannotLook(Exception):
@@ -57,7 +61,7 @@ def fetch(url, headers=None, tries=3):
             time.sleep(10)
 
 
-def entry(name, get=fetch):
+def entry(name, get):
     """(first index, values, EXTENSIONS lines) of a sequence."""
     lines = re.findall(r"^%%([STUOE]) %s (.*)$" % name, get(EXPORT % (name[:4], name)), re.M)
     values = [int(v) for wanted in "STU" for key, rest in lines if key == wanted for v in rest.split(",") if v.strip()]
@@ -67,22 +71,42 @@ def entry(name, get=fetch):
     return int(offset[0].split(",")[0]), values, [rest for key, rest in lines if key == "E"]
 
 
+def indices(text):
+    """{8, 9, 10, 12} from "a(8)-a(10), a(12)" or "a(8) to a(10) and a(12)"."""
+    out = set()
+    for first, last in re.findall(r"a\((\d+)\)(?:\s*(?:-|to)\s*a\((\d+)\))?", text):
+        out.update(range(int(first), int(last or first) + 1))
+    return out
+
+
 def credited(extensions):
-    """How many terms the EXTENSIONS lines credit to the author: "a(8)-a(10) from _Leo Y. Zhang_, ..."."""
-    count = 0
-    for line in extensions:
-        for terms, name in re.findall(r"(.*?)\bfrom\s+_([^_]+)_", line):
-            if name.strip() != AUTHOR:
-                continue
-            count += sum(int(b) - int(a) + 1 for a, b in re.findall(r"a\((\d+)\)\s*-\s*a\((\d+)\)", terms))
-            count += len(re.findall(r"a\(\d+\)", re.sub(r"a\(\d+\)\s*-\s*a\(\d+\)", "", terms)))
-    return count
+    """The terms that the EXTENSIONS lines credit to the author: "a(8)-a(10) from _Leo Y. Zhang_, ..."."""
+    return {k for line in extensions for terms, name in re.findall(r"(.*?)\bfrom\s+_([^_]+)_", line)
+            if name.strip() == AUTHOR for k in indices(terms)}
 
 
-def oeis_count(get=fetch):
-    """(terms, sequences) that the OEIS credits to the author."""
-    counts = [credited(entry(name, get)[2]) for name in OURS]
-    return sum(counts), sum(1 for c in counts if c)
+def claimed(home):
+    """{sequence: terms} as the rows and lines of the home page name them."""
+    out = {}
+    for name, rest in re.findall(r'<a href="https://oeis\.org/(A\d{6})">\1</a>(.*?)(?:</tr>|</li>)', home, re.S):
+        out.setdefault(name, []).append(indices(re.sub(r"<[^>]+>", " ", rest)))
+    return out
+
+
+def count_faults(home, get):
+    stated = re.search(r"<p>(\d+) terms across (\d+) OEIS sequences have been accepted", home)
+    live = {name: credited(entry(name, get)[2]) for name in NAMED + BISHOPS}
+    said, there = (int(stated[1]), int(stated[2])), (sum(map(len, live.values())), sum(map(bool, live.values())))
+    print("OEIS: the page says %d terms in %d sequences, the OEIS %d in %d" % (*said, *there))
+    faults = ["index.html: %d terms in %d sequences on the page, %d in %d in the OEIS" % (*said, *there)] if said != there else []
+    named = claimed(home)
+    for name in sorted(set(NAMED) | set(named)):
+        places = named.get(name, [])
+        if not any(places):
+            faults.append("index.html: names no term of " + name)
+        faults += ["index.html: %s, the page names a(n) for n = %s, the OEIS credits %s" % (name, sorted(p), sorted(live.get(name, ())))
+                   for p in places if p and p != live.get(name)]
+    return faults
 
 
 def tables(page):
@@ -94,7 +118,7 @@ def tables(page):
     return out
 
 
-def table_faults(page, get=fetch):
+def table_faults(page, get):
     faults, shown = [], tables(page)
     if len(shown) != 5 or not all(shown.values()):
         return ["vdw.html: five tables expected, read %s" % {k: len(v) for k, v in shown.items()}]
@@ -106,8 +130,8 @@ def table_faults(page, get=fetch):
     return faults
 
 
-def merges(home, get=fetch):
-    """(count on the page, how many of the linked pull requests GitHub calls merged)."""
+def merges(home, get):
+    """(count on the page, how many of the linked pull requests GitHub calls merged and the author's)."""
     token = os.environ.get("GH_TOKEN")
     headers = {"Authorization": "Bearer " + token} if token else {}
     count, links = re.search(r"<dt>(\d+) pull requests</dt><dd>merged into (.*?)</dd>", home, re.S).groups()
@@ -115,39 +139,62 @@ def merges(home, get=fetch):
     for link in map(html.unescape, re.findall(r'href="https://github\.com/([^"]+)"', links)):
         single = re.fullmatch(r"([^/]+/[^/]+)/pull/(\d+)", link)
         if single:
-            merged += bool(get("https://api.github.com/repos/%s/pulls/%s" % single.groups(), headers).get("merged_at"))
+            pull = get("https://api.github.com/repos/%s/pulls/%s" % single.groups(), headers)
+            merged += bool(pull.get("merged_at")) and pull["user"]["login"] == LOGIN
         else:
             repo = "/".join(link.split("/")[:2])
-            merged += get("https://api.github.com/search/issues?q=repo:%s+type:pr+is:merged+author:Leo-Y-Zhang" % repo,
+            merged += get("https://api.github.com/search/issues?q=repo:%s+type:pr+is:merged+author:%s" % (repo, LOGIN),
                           headers)["total_count"]
     return int(count), merged
 
 
-def welcome(host):
-    """A function that says whether a program may ask for an address there, after the server's robots.txt."""
-    rules = urllib.robotparser.RobotFileParser()
-    try:
-        with urllib.request.urlopen(urllib.request.Request("https://%s/robots.txt" % host, headers=AGENT), timeout=25) as r:
-            rules.parse(r.read().decode("utf-8", "replace").splitlines())
-    except urllib.error.HTTPError as e:
-        rules.allow_all = e.code in (404, 410)          # it has no rules; any other answer is read as "no"
-        rules.disallow_all = not rules.allow_all
-    except (OSError, ValueError):
-        rules.disallow_all = True
-    return lambda url: not rules.disallow_all and (rules.allow_all or rules.can_fetch(NAME, url) and not rules.crawl_delay(NAME))
+def ask(url, tries=3):
+    """(status, text) of an address; (None, "") when nobody answers, three times."""
+    for left in reversed(range(tries)):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=25) as r:
+                return r.status, r.read(500_000).decode("utf-8", "replace") if url.endswith("/robots.txt") else ""
+        except urllib.error.HTTPError as e:
+            return e.code, ""
+        except (OSError, ValueError, http.client.HTTPException):
+            if left:
+                time.sleep(10)
+    return None, ""
 
 
-def status(url):
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=25) as r:
-            return r.status
-    except urllib.error.HTTPError as e:
-        return e.code
-    except (OSError, ValueError):
+def rules_in(text):
+    """[(open or closed, pattern)] that a robots.txt gives this program (RFC 9309), or None: it asks programs to wait.
+
+    Python's own reader takes a "*" inside a rule for a letter in some versions, so it is not used."""
+    groups, names, fresh = {}, [], False
+    for line in text.splitlines():
+        key, colon, value = line.split("#")[0].partition(":")
+        key, value = key.strip().lower(), value.strip()
+        if key == "user-agent":
+            names = names + [value.lower()] if fresh else [value.lower()]
+            fresh = True
+        elif colon and key:
+            fresh = False
+            for name in names:
+                groups.setdefault(name, []).append((key, value))
+    mine = groups.get(NAME, groups.get("*", []))
+    if any(key == "crawl-delay" for key, _ in mine):
         return None
+    return [(key == "allow", value) for key, value in mine if key in ("allow", "disallow") and value]
 
 
-def dead_links(pages, look=status, welcome=welcome):
+def may_ask(rules, url):
+    """The longest rule that fits the address decides, and an open one wins a tie."""
+    if rules is None:
+        return False
+    path = url.split("/", 3)[3] if url.count("/") > 2 else ""
+    fits = [(len(pattern), is_open) for is_open, pattern in rules
+            if re.match(".*".join(map(re.escape, pattern.removesuffix("$").split("*"))) + ("$" if pattern[-1] == "$" else ""), "/" + path)]
+    return max(fits)[1] if fits else True
+
+
+def look_at_links(pages, ask):
+    """(faults, servers and addresses that did not answer)."""
     where, hosts = {}, {}
     for name, text in pages.items():
         for url in re.findall(r'<a [^>]*href="(https?://[^"]+)"', text):
@@ -156,43 +203,56 @@ def dead_links(pages, look=status, welcome=welcome):
         hosts.setdefault(urlsplit(url).netloc, []).append(url)
 
     def visit(host):                                    # one address after the other on each server
-        allowed = welcome(host)
-        return {url: look(url) for url in hosts[host] if allowed(url)}
+        code, text = ask("https://%s/robots.txt" % host)
+        if code is None:
+            return {url: None for url in hosts[host]}
+        rules = rules_in(text) if code == 200 else [] if code in (404, 410) else None   # any other answer is a "no"
+        return {url: ask(url)[0] for url in hosts[host] if may_ask(rules, url)}
 
     codes = {}
     with ThreadPoolExecutor(8) as pool:
         for part in pool.map(visit, hosts):
             codes.update(part)
-    if where and all(c is None for c in codes.values()):
-        raise CannotLook("no server behind any link answered")
-    print("links: %d of %d addresses asked, %d answered; left alone: %s" % (
-        len(codes), len(where), sum(c is not None for c in codes.values()),
-        ", ".join(sorted(h for h, urls in hosts.items() if not set(urls) & set(codes))) or "none"))
-    return ["%s links to %s: %d" % (where[u], u, c) for u, c in codes.items() if c in (404, 410)]
+    closed = Counter(urlsplit(url).netloc for url in set(where) - set(codes))
+    print("links: %d of %d addresses asked; closed to programs: %s" % (
+        len(codes), len(where), ", ".join("%s (%d)" % host for host in sorted(closed.items())) or "none"))
+    odd = sorted((c, u) for u, c in codes.items() if c not in (None, 200, 404, 410))
+    print("links: neither yes nor no: %s" % (", ".join("%s (%d)" % (u, c) for c, u in odd) or "none"))
+    return (["%s links to %s: %d" % (where[u], u, c) for u, c in codes.items() if c in (404, 410)],
+            sorted(u for u, c in codes.items() if c is None))
 
 
-def main():
+def main(get=fetch, ask=ask):
     home = (ROOT / "index.html").read_text(encoding="utf-8")
     pages = {p.name: p.read_text(encoding="utf-8") for p in sorted(ROOT.glob("*.html"))}
-    faults = []
-    try:
-        stated = re.search(r"<p>(\d+) terms across (\d+) OEIS sequences have been accepted", home)
-        stated, live = (int(stated[1]), int(stated[2])), oeis_count()
-        print("OEIS: the page says %d terms in %d sequences, the OEIS %d in %d" % (*stated, *live))
-        if stated != live:
-            faults.append("index.html: %d terms in %d sequences on the page, %d in %d in the OEIS" % (*stated, *live))
-        faults += table_faults(pages["vdw.html"])
-        print("vdw.html: %d values compared" % sum(map(len, tables(pages["vdw.html"]).values())))
-        said, merged = merges(home)
+    faults, silent = [], []
+
+    def pull_requests():
+        said, merged = merges(home, get)
         print("pull requests: %d on the page, %d merged" % (said, merged))
-        if said != merged:
-            faults.append("index.html: %d pull requests on the page, %d merged" % (said, merged))
-        faults += dead_links(pages)
-    except CannotLook as e:
-        print("COULD NOT LOOK:", e)
-        return 2
-    print("\n".join("NOT TRUE ANY MORE: " + f for f in faults) or "Everything is still true.")
-    return 1 if faults else 0
+        return ["index.html: %d pull requests on the page, %d merged" % (said, merged)] if said != merged else []
+
+    def table():
+        found = table_faults(pages["vdw.html"], get)
+        print("vdw.html: %d values compared" % sum(map(len, tables(pages["vdw.html"]).values())))
+        return found
+
+    for look in (lambda: count_faults(home, get), table, pull_requests):
+        try:
+            faults += look()
+        except CannotLook as e:
+            silent.append(str(e))
+    dead, quiet = look_at_links(pages, ask)
+    faults += dead
+    silent += quiet
+    for fault in faults:
+        print("NOT TRUE ANY MORE:", fault)
+    for who in silent:
+        print("NO ANSWER:", who)
+    if faults or silent:
+        return 1 if faults else 2
+    print("Everything is still true.")
+    return 0
 
 
 if __name__ == "__main__":

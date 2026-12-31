@@ -10,6 +10,7 @@ import re
 import struct
 import subprocess
 import unittest
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -17,9 +18,27 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "/PersonalWebsite/"
 LIVE = "https://leo-y-zhang.github.io" + BASE
-PICTURE = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".avif"}
+PICTURE = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".avif", ".bmp", ".tif", ".tiff", ".heic", ".heif", ".jxl"}
 PNG = {"IHDR", "PLTE", "IDAT", "IEND", "tRNS", "gAMA", "sRGB", "cHRM", "pHYs", "bKGD", "sBIT"}
 WEBP = {"VP8 ", "VP8L", "VP8X", "ALPH", "ANIM", "ANMF"}
+# For a drawing: the elements, what each attribute may say, and the words of a style sheet. A drawing that needs more adds it here.
+SVG = {"svg", "style", "path", "rect", "circle"}
+NUMBERS, COLOUR = r"[-\d., ]*", r"#[0-9A-Fa-f]{6}"
+SAYS = {**dict.fromkeys(["viewBox", "width", "height", "x", "y", "rx", "ry", "cx", "cy", "r"], NUMBERS),
+        "d": r"[-\d., MLHVCSQTAZmlhvcsqtaz]*", "class": r"c\d", "fill": COLOUR}
+STYLE = r"media|prefers|color|scheme|dark|light|fill|c\d|" + COLOUR
+
+
+def notes_in_svg(text):
+    out = re.findall(r"<[!?]|xmlns:", text)             # comments, other kinds of data and foreign names never reach the parser's tree
+    for e in ET.fromstring(text).iter():
+        tag = e.tag.removeprefix("{http://www.w3.org/2000/svg}")
+        out += [tag] if tag not in SVG else []
+        out += [k for k, v in e.attrib.items() if not re.fullmatch(SAYS.get(k, "(?!)"), v)]
+        styles = re.findall(r"[^\s.:;(){}@-]+", e.text or "") if tag == "style" else []
+        out += [w for w in styles if not re.fullmatch(STYLE, w)]
+        out += ((e.tail or "") + ("" if tag == "style" else e.text or "")).split()
+    return out
 
 
 def notes_in(name, data):
@@ -42,17 +61,8 @@ def notes_in(name, data):
             parts.append(part.decode("latin-1"))
             at += 8 + size + size % 2
         return [p for p in parts if p not in WEBP] + (["data after the end"] if at != len(data) else [])
-    if kind in (".jpg", ".jpeg") and data[:2] == b"\xff\xd8":
-        at, parts = 2, []
-        while at + 4 <= len(data) and data[at] == 0xFF and data[at + 1] != 0xDA:
-            marker, size = data[at + 1], struct.unpack(">H", data[at + 2:at + 4])[0]
-            if 0xE1 <= marker <= 0xEF or marker == 0xFE:
-                parts.append("marker %X" % marker)
-            at += 2 + size
-        return parts + ([] if data.endswith(b"\xff\xd9") else ["data after the end"])
     if kind == ".svg":
-        text = data.decode("utf-8")
-        return re.findall(r"<metadata|<!--|<desc|\b(?:inkscape|sodipodi|dc|rdf):", text)
+        return notes_in_svg(data.decode("utf-8"))
     return ["a kind of picture this test cannot read"]
 
 
@@ -109,12 +119,20 @@ class Pictures(unittest.TestCase):
         self.assertEqual(notes_in("a.webp", webp((b"VP8 ", b"abcd"))), [])
         self.assertEqual(notes_in("a.webp", webp((b"VP8 ", b"abcd"), (b"EXIF", b"51.5"))), ["EXIF"])
         self.assertEqual(notes_in("a.webp", webp((b"VP8 ", b"abcd"), (b"XMP ", b"51.5"))), ["XMP "])
-        jpeg = lambda marker: b"\xff\xd8\xff" + marker + struct.pack(">H", 6) + b"abcd\xff\xda\0\0\xff\xd9"
-        self.assertEqual(notes_in("a.jpg", jpeg(b"\xe0")), [])
-        self.assertEqual(notes_in("a.jpg", jpeg(b"\xe1")), ["marker E1"])
-        self.assertEqual(notes_in("a.jpg", jpeg(b"\xfe")), ["marker FE"])
-        self.assertTrue(notes_in("a.svg", b"<svg><metadata>me</metadata></svg>"))
         self.assertTrue(notes_in("a.png", b"not a picture"))
+        self.assertTrue(notes_in("a.jpg", b"\xff\xd8\xff\xda\0\0\xff\xd9"))
+
+    def test_a_drawing_may_only_draw(self):
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">%s</svg>'
+        for part in ('<rect class="c1" x="2" y="-1.5" width="12"/>\n', '<path d="M1 2l3,4z" fill="#1D4E89"/>',
+                     "<style>.c1 { fill: #1D4E89; } @media (prefers-color-scheme: dark) { .c1 { fill: #8AB4F0; } }</style>"):
+            self.assertEqual(notes_in("a.svg", (svg % part).encode()), [], part)
+        for part in ("<metadata>me</metadata>", "<title>me at 51.5N</title>", "<desc/>", "<!-- me -->", "me", "<rect/>me", "<style/>fill", "<rect>me</rect>",
+                     '<rect data-author="me"/>', '<rect id="me"/>', '<rect class="me"/>', '<rect fill="me"/>', '<path d="M1 me"/>',
+                     '<image href="data:image/jpeg;base64,AAAA"/>', '<g xmlns:me="urn:me"/>', "<?me at home?>", "<![CDATA[me]]>",
+                     "<style>/* me */</style>", "<style>.me { fill: #1D4E89; }</style>", "<style>@import 'me';</style>",
+                     '<rect xmlns="urn:me"/>', '<rect style="fill: me"/>'):
+            self.assertTrue(notes_in("a.svg", (svg % part).encode()), part)
 
 
 class Links(unittest.TestCase):
