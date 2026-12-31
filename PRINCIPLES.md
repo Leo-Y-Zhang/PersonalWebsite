@@ -18,6 +18,7 @@ One page for the next person who changes this site, and for anyone asked to expl
 - The strongest evidence comes first: the certificate and four facts open the home page, before any screenshot.
 - A drawing is the evidence itself. The coloured strip on the front page is the published certificate, and
   `tools/verify_certificate.py` reads it out of the page.
+- The map of the flood hour is drawn from the readings by `tools/extract_flood_hour.py`, and a test holds it to them.
 - A figure from a study is not typed. It is marked in the page and compared with a copy of the study's own output,
   `tests/quoted.py`.
 - A table that has a source is written by a program, which stops when its two sources disagree,

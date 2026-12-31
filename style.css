@@ -411,6 +411,17 @@ details.bibtex pre { margin-top: 0.5rem; white-space: pre; overflow-wrap: normal
 .scatter-plot .low-label { right: 0; bottom: calc(5 / 36 * 100% + 0.35rem); }
 .scatter .key.alone { background: var(--navy); opacity: 0.7; }
 .scatter .key.intense { background: var(--ochre); }
+/* A map with a spike for each reading, drawn by tools/extract_flood_hour.py. */
+.spikes { display: block; width: 100%; height: auto; border: 1px solid var(--hairline); border-radius: 4px; }
+.spikes .river { fill: none; stroke: var(--hairline); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.spikes circle { fill: var(--slate); }
+.spikes .gauge { fill: var(--navy); fill-opacity: 0.85; stroke: var(--navy); }
+.spikes .grid { fill: var(--ochre); stroke: var(--ochre); }
+.spikes text { fill: var(--ink); font-size: 15px; }
+.spikes .mm { font-size: 17px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+.spikes .low { fill: var(--slate); font-variant-numeric: lining-nums tabular-nums; }
+.key.alone { background: var(--navy); print-color-adjust: exact; }
+.key.grid { background: var(--ochre); print-color-adjust: exact; }
 /* A board before and after a turn, and small boards with some squares chosen. */
 .turned, .choices { margin: 0 0 1.75rem; }
 .boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 5vw, 3rem); max-width: 37rem; }
