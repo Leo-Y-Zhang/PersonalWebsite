@@ -37,7 +37,7 @@
 <div class="page-intro"><h1>Project notes</h1><p class="deck">The projects and the evidence behind their results.</p></div>
 
 <section class="catalogue-section" id="glance" aria-labelledby="glance-h"><h2 id="glance-h">At a glance</h2><div class="section-content">
-  <p><strong>174 terms across 21 sequences</strong> have been accepted into the OEIS; the count was re-derived from the live OEIS on 21 December 2026. The <a href="index.html#mathematics">mathematics is on the home page</a>, with the certificate.</p>
+  <p><strong>174 terms across 21 sequences</strong> have been accepted into the OEIS; the count was re-derived from the live OEIS on 30 December 2026. The <a href="index.html#mathematics">mathematics is on the home page</a>, with the certificate.</p>
 </div></section>
 
 <section class="catalogue-section" id="selected-notes" aria-labelledby="selected-notes-h"><h2 id="selected-notes-h">Selected projects</h2><div class="section-content">
@@ -50,13 +50,13 @@
     The five mixed van der Waerden values rest on it. The full
     story is <a href="index.html#mathematics">on the home page</a>.</dd>
 
-    <dt><a href="https://github.com/TilefishDev/TileFish">Tilefish</a> <span class="lang">C++</span></dt>
-    <dd>A Scrabble engine in C++ using the standard library: move generation, Monte Carlo simulation, endgame solving
-    and self-play training, with its search shortcuts checked against brute force on sampled positions.
-    Its strength is measured in logged matches, run by the repository&rsquo;s own referee program, against the
-    strongest public engines, MAGPIE and Macondo. The opponents are pinned to
-    recorded versions, and the results and their limits are in the repository and in
-    <a href="tilefish.html">a note on the Macondo matches</a>. <a href="https://tilefishdev.github.io/TileFish/">Play it in the browser</a>.</dd>
+    <dt><a href="https://github.com/Leo-Y-Zhang/Ratified">Ratified</a> <span class="lang">Lean 4</span></dt>
+    <dd>A machine-checked soundness proof in Lean 4 for the RUP and RAT rules
+    that DRAT proof checkers apply. Written up as a preprint,
+    <a href="https://aixiv.online/abs/2610.03288">aiXiv:2610.03288</a>.</dd>
+
+    <dt><a href="https://github.com/Leo-Y-Zhang/Refute">Refute</a> <span class="lang">Rust</span></dt>
+    <dd>An independent DRAT and LRAT proof checker with no dependencies, and a <a href="https://leo-y-zhang.github.io/Refute/">browser playground</a> where proof files never leave the tab. <a href="checker.html">A note on how such a checker works</a>, and on how to trust it.</dd>
 
     <dt>Production web application <span class="lang">TypeScript, PostgreSQL, private</span></dt>
     <dd>A live web product: row-level security, versioned database migrations,
@@ -65,15 +65,13 @@
     on 21 December 2026. The repository is private because it holds operational configuration,
     and the product is not named here; details on request.</dd>
 
-    <dt>Systematic trading research platform <span class="lang">Python, private, archived</span></dt>
-    <dd>A research platform, built and tested in 2026 and now archived. It recorded every event in a
-    tamper-evident, hash-chained ledger and compared its books with the broker&rsquo;s, leaving a mismatch
-    for a person to settle. Switches stopped trading until a person reset them, a supervisor restarted
-    the trading loop, and there was a browser operations terminal, with mutation testing on the
-    safety-critical parts. No real money was ever in it. Every candidate strategy had to pass tests,
-    registered before they ran, that allowed for how many were tried and that rejected by default. Most
-    failed, none was good enough to use, and the finished system failed its own final test in
-    December 2026.</dd>
+    <dt><a href="https://github.com/TilefishDev/TileFish">Tilefish</a> <span class="lang">C++</span></dt>
+    <dd>A Scrabble engine in C++ using the standard library: move generation, Monte Carlo simulation, endgame solving
+    and self-play training, with its search shortcuts checked against brute force on sampled positions.
+    Its strength is measured in logged matches, run by the repository&rsquo;s own referee program, against the
+    strongest public engines, MAGPIE and Macondo. The opponents are pinned to
+    recorded versions, and the results and their limits are in the repository and in
+    <a href="tilefish.html">a note on the Macondo matches</a>. <a href="https://tilefishdev.github.io/TileFish/">Play it in the browser</a>.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/ClimateMesh">ClimateMesh</a> <span class="lang">Python, Raspberry Pi</span></dt>
     <dd>Climate early warnings from a two-person team: twenty London sites scored for flood, heat, smog and storm risk 0&ndash;100
@@ -84,6 +82,16 @@
     shows what the public weather grid missed, and <a href="rain.html">a five-year study</a>
     shows that it usually does. 1,151 automated tests (28 December 2026) and a one-command
     judge validation.</dd>
+
+    <dt>Systematic trading research platform <span class="lang">Python, private, archived</span></dt>
+    <dd>A research platform, built and tested in 2026 and now archived. It recorded every event in a
+    tamper-evident, hash-chained ledger and compared its books with the broker&rsquo;s, leaving a mismatch
+    for a person to settle. Switches stopped trading until a person reset them, a supervisor restarted
+    the trading loop, and there was a browser operations terminal, with mutation testing on the
+    safety-critical parts. No real money was ever in it. Every candidate strategy had to pass tests,
+    registered before they ran, that allowed for how many were tried and that rejected by default. Most
+    failed, none was good enough to use, and the finished system failed its own final test in
+    December 2026.</dd>
   </dl>
 </div></section>
 
@@ -142,11 +150,6 @@
     user programs in ring 3 with their own address spaces, a shell and a RAM-only
     filesystem. The boot loader, heap allocator and keyboard decoder are ready-made crates. CI boots every push in QEMU and runs the kernel’s own self-tests.</dd>
 
-    <dt><a href="https://github.com/Leo-Y-Zhang/Ratified">Ratified</a> <span class="lang">Lean 4</span></dt>
-    <dd>A machine-checked soundness proof in Lean 4 for the RUP and RAT rules
-    that DRAT proof checkers apply. Written up as a preprint,
-    <a href="https://aixiv.online/abs/2610.03288">aiXiv:2610.03288</a>.</dd>
-
     <dt><a href="https://github.com/Leo-Y-Zhang/GraphRecords">GraphRecords</a> <span class="lang">Python</span></dt>
     <dd>The counting programs behind fourteen new OEIS terms about bishops, exact where trying
     every choice would take about <span class="m">2<sup>n&sup2;/2</sup></span> steps.
@@ -177,9 +180,6 @@
     <dd>Raft consensus under a seeded fault simulator; the five safety
     properties are checked after every step and any failure replays from its
     seed.</dd>
-
-    <dt><a href="https://github.com/Leo-Y-Zhang/Refute">Refute</a> <span class="lang">Rust</span></dt>
-    <dd>An independent DRAT and LRAT proof checker with no dependencies, and a <a href="https://leo-y-zhang.github.io/Refute/">browser playground</a> where proof files never leave the tab. <a href="checker.html">A note on how such a checker works</a>, and on how to trust it.</dd>
 
     <dt><a href="https://github.com/Leo-Y-Zhang/MeltSim">MeltSim</a> <span class="lang">TypeScript</span></dt>
     <dd>Melting, freezing and boiling from one enthalpy conservation law, benchmarked against the analytic Stefan solution; <a href="https://leo-y-zhang.github.io/MeltSim/">runs in the browser</a>.</dd>
@@ -225,7 +225,7 @@
 
 </main>
 <footer class="site-footer">
-  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 24 December 2026.</p>
+  <p>Set in Newsreader by Production Type, with Noto Serif for Greek and IBM Plex Mono for code, all under the SIL Open Font License. No trackers, no cookies, no JavaScript. Updated 31 December 2026.</p>
   <p><a href="projects.html">Project notes</a> <a href="vdw.html">vdW numbers</a></p>
 </footer>
 </body>
