@@ -89,7 +89,7 @@ class Notes(unittest.TestCase):
     def test_the_count_of_the_three_methods_is_the_published_term(self):
         """The study's copy names it A290719 a(11): the black squares of the 11 by 11 board."""
         numbers = json.loads((ROOT / "tests" / "data" / "bishop_numbers.json").read_text(encoding="utf-8"))["numbers"]
-        said = one(r"the black squares of an 11 by 11 board\. All three give ([\d,]+)\.", HOME)
+        said = one(r"these choices of black squares on an 11 by 11 board\. All three give ([\d,]+)\.", HOME)
         self.assertEqual(int(said.replace(",", "")), numbers["A290719.11"])
 
 
