@@ -9,10 +9,14 @@ Standard library only:  python -m unittest discover -s tests -v
 """
 
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from check_live import BISHOPS, indices  # noqa: E402
+
 HOME = (ROOT / "index.html").read_text(encoding="utf-8")
 NOTES = (ROOT / "projects.html").read_text(encoding="utf-8")
 NO_RULE = {"dark", "halves", "k1", "k2", "m", "math-lines", "same", "stays"}      # names without a style, on purpose
@@ -36,6 +40,22 @@ class OeisCount(unittest.TestCase):
         self.assertEqual(len(lines), 5)
         terms = sum(int(one(r"\b(\d+) terms\b", line)) for line in lines)
         self.assertEqual(terms, int(self.stated[0]))
+
+    def test_a_count_beside_terms_is_the_number_of_these_terms(self):
+        """The live check compares the terms themselves and the total, so with this every count is held."""
+        said, table = one(r"<caption>Seven extended sequences, (\d+) terms, .*?<tbody>(.*?)</tbody>", HOME)
+        rows = re.findall(r"<td>(a\([^<]*)</td><td>(\d+)</td>", table)
+        self.assertEqual([len(indices(terms)) for terms, _ in rows], [int(count) for _, count in rows])
+        total = sum(int(count) for _, count in rows)
+        vdw, rado, bishops, extended, erdos = re.findall(
+            r"<li>(.*?)</li>", one(r'<ul class="math-lines">(.*?)</ul>', HOME), re.S)
+        self.assertIn(": 5 terms", vdw)                     # FiveNumbers below counts the rows
+        self.assertIn(", %d terms" % len(indices(rado)), rado)
+        self.assertIn(" terms in %d sequences" % len(BISHOPS), bishops)
+        self.assertIn(": %d terms in %d sequences" % (total, len(rows)), extended)
+        self.assertIn(", %d terms" % len(indices(erdos)), erdos)
+        self.assertEqual((int(said), len(rows)), (total, 7))
+        self.assertEqual(int(one(r"(\d+) new terms across these seven sequences", HOME)), total)
 
     def test_the_top_of_the_page_and_the_notes_repeat_it(self):
         top = one(r"<dt>(\d+) terms</dt><dd>accepted into [^<]*"
