@@ -8,6 +8,7 @@ the day beside the number says when somebody did.
 Standard library only:  python -m unittest discover -s tests -v
 """
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -65,6 +66,13 @@ class Notes(unittest.TestCase):
         note = (ROOT / "bishops.html").read_text(encoding="utf-8")
         quoted = set(re.findall(r'<span data-n="A291595\.11 int">([\d,]+)</span>', note))
         self.assertEqual({one(r'<a href="bishops\.html">Turn the board 45 degrees</a></dt><dd>[^<]*? ([\d,]{9,}) sets of squares', HOME)}, quoted)
+
+
+    def test_the_count_of_the_three_methods_is_the_published_term(self):
+        """The study's copy names it A290719 a(11): the black squares of the 11 by 11 board."""
+        numbers = json.loads((ROOT / "tests" / "data" / "bishop_numbers.json").read_text(encoding="utf-8"))["numbers"]
+        said = one(r"the black squares of an 11 by 11 board\. All three give ([\d,]+)\.", HOME)
+        self.assertEqual(int(said.replace(",", "")), numbers["A290719.11"])
 
 
 class Styles(unittest.TestCase):

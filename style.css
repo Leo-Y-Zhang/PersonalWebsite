@@ -186,6 +186,8 @@ figcaption { margin-top: 0.8rem; }
 .work-entry:nth-child(even) .work-copy { grid-column: 2; grid-row: 1; }
 .work-check { grid-column: 1 / -1; }
 .work-check p { margin-bottom: 0.7rem; }
+.more { margin: 2.5rem 0 0; color: var(--slate); }
+#about .plate { max-width: 34rem; margin-top: 1.75rem; }
 .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: 1rem; }
 .cert { margin: 0; }
 .cells {

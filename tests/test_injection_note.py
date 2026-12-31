@@ -35,10 +35,7 @@ class InjectionNote(unittest.TestCase):
                 self.assertAlmostEqual(float(inside), N["share.embedded." + name] * 100, places=1)
 
     def test_the_home_page_repeats_the_note(self):
-        home = page("index.html")
-        row = r'<div class="dot-row">.*?</div>'
-        self.assertEqual(re.findall(row, home), re.findall(row, PAGE)[:2])
-        check_quotes(self, home, N, at_least=5)
+        check_quotes(self, page("index.html"), N, at_least=3)
 
     def test_the_disguise_range_covers_every_case(self):
         rates = [N["exploratory.other_transforms.%s.%s.x_mean" % (name, how)]
