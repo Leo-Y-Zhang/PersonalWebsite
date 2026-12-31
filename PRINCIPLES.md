@@ -1,11 +1,12 @@
 # Principles
-Checked: 2026-12-25
+Checked: 2026-12-31
 
 One page for the next person who changes this site, and for anyone asked to explain it.
 
 ## Product principles
 - It shows what was built and found, with a way to check it: a source, a program to run, or an entry in the OEIS.
-- What did not work stands beside what did: predictions that failed, matches that were level, sensors that are not there.
+- What did not work stands beside what did: predictions that failed, matches that were level, proofs that would not close. The
+  home page has a section for it, and every line there says what came next.
 - A result counts as accepted only when somebody else has published it. A count from outside carries the day on which it
   was read.
 - No trackers, no cookies, no JavaScript on the pages of the menu. The letters come from this site, not from a font
@@ -14,6 +15,7 @@ One page for the next person who changes this site, and for anyone asked to expl
 
 ## Design principles
 - The pages are plain HTML and one style sheet, `style.css`. There is no build step between the file and the visitor.
+- The strongest evidence comes first: the certificate and four facts open the home page, before any screenshot.
 - A drawing is the evidence itself. The coloured strip on the front page is the published certificate, and
   `tools/verify_certificate.py` reads it out of the page.
 - A figure from a study is not typed. It is marked in the page and compared with a copy of the study's own output,
@@ -33,7 +35,8 @@ on purpose: what GitHub sees, which serves the site and learns the address of ev
 | A result in a note is not the one the study found | Marked figures are compared with the study's output, and a percentage typed by hand is refused. 93 % for 91 % turned the test red | `tests/test_injection_note.py::test_every_quoted_figure_matches_the_study`, `tests/test_injection_note.py::test_no_percentage_is_typed_by_hand` |
 | The table of van der Waerden numbers says something else than the OEIS or our own list of values | The program that writes the table compares the two, value by value, and stops when they differ. Without that rule the test turned red | `tests/test_build_vdw_page.py::test_value_disagreement_is_refused`, `tests/test_build_vdw_page.py::test_missing_certificate_is_refused` |
 | A security write-up gives away the password of a level | The page is not written when a line looks like a password, a key or a long secret. Without that rule the test turned red. A password in the middle of a sentence is not noticed | `tests/test_build_security_page.py::test_password`, `tests/test_build_security_page.py::test_long_token` |
-| A number that was typed is not true any more, or never was. Two counts of tests that named no day had grown old unseen; they were taken out on 25 Dec 2026 | Nothing. "175 terms" for 174 left all tests green, and so did 58 for 57 in the finished table, because the test there takes the values from the page itself | OPEN: write the day beside each such number or read it from the project, and compare the table with a list that is kept apart |
+| The same count says two things in two places: the OEIS terms at the top of the page, in the list under it and in the project notes, or the merged pull requests and their links | The places are compared, and the list has to add up to the count. 175 for 174 in any one place turned it red | `tests/test_counts_agree.py::test_the_list_adds_up_to_the_count`, `tests/test_counts_agree.py::test_the_top_of_the_page_and_the_notes_repeat_it`, `tests/test_counts_agree.py::test_the_projects_add_up_to_the_count` |
+| A number that was typed is not true any more, or never was, in every place at once. Two counts of tests that named no day had grown old unseen; they were taken out on 25 Dec 2026 | Nothing. The tests compare the page with itself, not with the OEIS or GitHub, and 58 for 57 in the finished vdW table left them green | OPEN: write the day beside each such number or read it from the project, and compare the table with a list that is kept apart |
 | A page loads a letter, a picture or a script from another server, which then learns who visits | Every file that the HTML or the CSS of a page names for loading has to be in this repository. A picture, a style sheet and a script from outside, put in as trials, each turned it red. What a script loads is not seen; the pages of the menu have none | `tests/test_only_own_files.py::test_every_file_a_page_loads_is_in_this_repository` |
 | A picture carries hidden notes, such as the place and time where it was taken, or a link leads nowhere | The menu is tested. On 25 Dec 2026 no picture holds anything but the picture, and no link was found dead (six sites did not answer a program). A hidden note and a broken link, put in as trials, left all tests green | OPEN: a test for each: only picture data in a picture, and every link inside the site leads to a page |
 | A mistake is seen by the tests, but the page is already public, because every push to `main` is published at once, red or green | Nothing | OPEN: publish from the workflow, after the tests, or let only green changes into `main` |
