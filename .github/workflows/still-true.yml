@@ -1,6 +1,6 @@
 name: Still true
 
-# The tests compare the pages with each other. Once a week this compares them with the OEIS, with
+# The tests compare the pages with each other. Once a week this compares them with the export of the OEIS, with
 # GitHub and with the servers behind the links. Red means: a number or a link on the site is old
 # (the log names it), or the other side did not answer in three tries.
 
