@@ -5,7 +5,8 @@ One page for the next person who changes this site, and for anyone asked to expl
 
 ## Product principles
 - It shows what was built and found, with a way to check it: a source, a program to run, or an entry in the OEIS.
-- What did not work stands beside what did: predictions that failed, matches that were level, sensors that are not there.
+- What did not work stands beside what did: predictions that failed, matches that were level, proofs that would not close. The
+  home page has a section for it, and every line there says what came next.
 - A result counts as accepted only when somebody else has published it. A count from outside carries the day on which it
   was read.
 - No trackers, no cookies, no JavaScript on the pages of the menu. The letters come from this site, not from a font

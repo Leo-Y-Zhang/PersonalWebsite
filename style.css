@@ -143,6 +143,7 @@ h4 { margin: 0 0 0.75rem; font-size: 1.25rem; }
 .record > div { padding-top: 0.9rem; border-top: 2px solid var(--navy); }
 .record dt { font-size: 1.65rem; font-weight: 500; line-height: 1.15; font-variant-numeric: lining-nums; }
 .record dd { margin: 0.5rem 0 0; font-size: 1rem; line-height: 1.5; }
+.lede { margin: 2.75rem 0 0; max-width: 46ch; font-size: clamp(1.25rem, 2.2vw, 1.5rem); line-height: 1.45; }
 figcaption, .caption, caption {
   font-size: 0.95rem;
   font-style: italic;
