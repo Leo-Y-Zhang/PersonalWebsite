@@ -7,10 +7,12 @@ run the whole program, because a fault that is found and then dropped on the way
 Standard library only:  python -m unittest discover -s tests -v
 """
 
+import http.client
+import http.server
 import io
 import sys
+import threading
 import unittest
-import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -103,6 +105,29 @@ class WholeProgram(unittest.TestCase):
         self.world.codes = {"https://aixiv.online/abs/2610.03288": 503}
         self.expect(0, "neither yes nor no: https://aixiv.online/abs/2610.03288 (503)")
 
+    def test_a_link_is_followed_to_its_end_and_the_rules_on_the_way_are_read(self):
+        doi, there = "https://doi.org/10.5281/zenodo.25287935", "https://zenodo.org/records/25287935"
+        self.assertIn(doi, HOME + "".join(p.read_text(encoding="utf-8") for p in ROOT.glob("*.html")))
+        asked = []
+
+        def ask(url):
+            asked.append(url)
+            return {doi: (302, there), "https://zenodo.org/robots.txt": (200, self.rules), there: (404, "")}.get(url, (200, ""))
+
+        for self.rules, code in [("", 1), ("User-agent: *\nCrawl-delay: 10", 0), ("User-agent: *\nDisallow: /records", 0)]:
+            asked.clear()
+            with mock.patch("sys.stdout", io.StringIO()) as out:
+                self.assertEqual(check_live.main(self.world.get, ask), code, out.getvalue())
+            self.assertEqual(there in asked, code == 1)
+            self.assertIn("%s: 404" % doi if code else "zenodo.org (1)", out.getvalue())
+
+    def test_a_robots_file_that_is_broken_is_silence_and_is_asked_for_once(self):
+        self.world.codes = {"https://github.com/robots.txt": 503}
+        asked, real = [], self.world.ask
+        self.world.ask = lambda url: asked.append(url) or real(url)
+        self.expect(2, "NO ANSWER:", "github.com: no answer for its robots.txt")
+        self.assertEqual([u for u in asked if "//github.com" in u], ["https://github.com/robots.txt"])
+
     def test_nobody_answers(self):
         for who in ("A290719", "A217058.seq", "api.github.com", "aixiv.online"):
             with self.subTest(who=who):
@@ -148,7 +173,11 @@ class Parts(unittest.TestCase):
                                 ("User-agent: *\nDisallow:", "/a", True), ("User-agent: *\nCrawl-delay: 10", "/a", False),
                                 ("User-agent: Other\nDisallow: /", "/a", True),
                                 ("User-agent: Other\nUser-agent: *\nDisallow: /", "/a", False),
-                                ("User-agent: *\nDisallow: /\n\nUser-agent: Site-Link-Check\nAllow: /", "/a", True)]:
+                                ("User-agent: *\nDisallow: /\n\nUser-agent: Site-Link-Check/2\nAllow: /", "/a", True),
+                                ("User-agent: *\nSitemap: https://x.org/s\nUser-agent: Other\nDisallow: /", "/a", False),
+                                ("User-agent: *\nDisallow: /b%61%7a", "/baz", False), ("User-agent: *\nDisallow: /~me", "/%7Eme", False),
+                                ("User-agent: *\nDisallow: /\u00e9", "/%c3%a9", False), ("User-agent: *\nDisallow: /a%2Fb", "/a/b", True),
+                                ("User-agent: *\nAllow: /a\nDisallow: /a", "/a", True), ("User-agent: *\nDisallow: /a", "/a", False)]:
             self.assertEqual(check_live.may_ask(check_live.rules_in(text), "https://x.org" + path), may, (text, path))
 
     def test_what_is_closed_is_not_asked(self):
@@ -168,20 +197,40 @@ class Parts(unittest.TestCase):
     def test_three_tries_under_its_own_name(self):
         seen = []
 
-        def answer(request, timeout):
+        def answer(_, request, *args, **kwargs):
             self.assertEqual(request.get_header("User-agent"), "site-link-check/1.0")
             seen.append(request.full_url)
-            if request.full_url.endswith("/gone"):
-                raise urllib.error.HTTPError(request.full_url, 410, "", {}, None)
-            raise OSError("down")
+            raise self.down
 
-        with mock.patch.object(check_live.urllib.request, "urlopen", answer), mock.patch.object(check_live.time, "sleep"):
-            self.assertEqual(check_live.ask("https://x.org/"), (None, ""))
-            self.assertEqual(len(seen), 3)
-            self.assertEqual(check_live.ask("https://x.org/gone"), (410, ""))
-            with self.assertRaises(check_live.CannotLook):
-                check_live.fetch("https://x.org/")
-            self.assertEqual(len(seen), 7)
+        with mock.patch.object(check_live.urllib.request.OpenerDirector, "open", answer), mock.patch.object(check_live.time, "sleep"):
+            for self.down in (OSError("down"), http.client.IncompleteRead(b"cut"), http.client.BadStatusLine("?")):
+                seen.clear()
+                self.assertEqual(check_live.ask("https://x.org/"), (None, ""))
+                self.assertEqual(len(seen), 3)
+                with self.assertRaises(check_live.CannotLook):
+                    check_live.fetch("https://x.org/")
+                self.assertEqual(len(seen), 6)
+
+    def test_what_a_server_says_over_the_wire(self):
+        class Server(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                code, headers, body = {"/robots.txt": (200, {}, b"\xef\xbb\xbfUser-agent: *\nDisallow: /"), "/gone": (410, {}, b""),
+                                       "/old": (301, {"Location": "/new"}, b"")}.get(self.path, (200, {}, b"page"))
+                self.send_response(code)
+                for header in headers.items():
+                    self.send_header(*header)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_):
+                pass
+
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Server) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            here = "http://127.0.0.1:%d" % server.server_port
+            self.assertEqual([check_live.ask(here + path) for path in ("/gone", "/old", "/new")], [(410, ""), (301, "/new"), (200, "")])
+            self.assertFalse(check_live.may_ask(check_live.rules_in(check_live.ask(here + "/robots.txt")[1]), here + "/a"))
+            server.shutdown()
 
 
 if __name__ == "__main__":

@@ -7,8 +7,8 @@ the day it was typed can grow old in every place at once, and no test sees that.
                  the total, and for each sequence that the page names the very terms it names
   the table      every value in vdw.html against the entry, which also finds a term added since
   the merges     each pull request that the home page counts, against GitHub: merged, and the author's
-  the links      every address outside the site; "not found" and "gone" count as dead. An address that
-                 the server's robots.txt closes to programs, or a server that asks them to wait, is left alone
+  the links      every address outside the site, and where it leads; "not found" and "gone" count as dead. An
+                 address that a robots.txt closes to programs, or a server that asks them to wait, is left alone
 
     python3 tools/check_live.py            exit 0 = true, 1 = something is not, 2 = somebody did not answer
 
@@ -27,19 +27,20 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 AUTHOR = "Leo Y. Zhang"
 LOGIN = "Leo-Y-Zhang"
 NAME = "site-link-check"
 AGENT = {"User-Agent": NAME + "/1.0"}
+MOVED = (301, 302, 303, 307, 308)
+SILENT = "silent"
 EXPORT = "https://raw.githubusercontent.com/oeis/oeisdata/main/seq/%s/%s.seq"
 # The sequences behind the count. Two more, A006672 and A389334, hold terms copied from the literature: not
 # counted. A term in a sequence that is not named here goes unnoticed. The home page gives the seven bishop
-# sequences as one line, so for them only the total can be compared.
+# sequences as one line, so for them only the number of terms can be compared.
 BISHOPS = "A289145 A289169 A290719 A290769 A290783 A291595 A381795".split()
 NAMED = ("A217005 A217007 A217058 A217059 A217236 A250026 A398541 "
          "A319381 A323586 A325555 A325556 A337114 A347414 A353403").split()
@@ -55,7 +56,7 @@ def fetch(url, headers=None, tries=3):
             with urllib.request.urlopen(urllib.request.Request(url, headers={**AGENT, **(headers or {})}), timeout=40) as r:
                 body = r.read().decode("utf-8")
                 return body if url.endswith(".seq") else json.loads(body)
-        except (OSError, ValueError) as e:
+        except (OSError, ValueError, http.client.HTTPException) as e:
             if not left:
                 raise CannotLook("%s: %s" % (url, e)) from e
             time.sleep(10)
@@ -148,18 +149,31 @@ def merges(home, get):
     return int(count), merged
 
 
+class Stay(urllib.request.HTTPRedirectHandler):
+    """Where an answer leads is another address, perhaps on another server: its rules are read first."""
+
+    def redirect_request(self, *_):
+        return None
+
+
 def ask(url, tries=3):
-    """(status, text) of an address; (None, "") when nobody answers, three times."""
+    """(status, text of a robots.txt or where a redirect leads); (None, "") when nobody answers, three times."""
     for left in reversed(range(tries)):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=25) as r:
-                return r.status, r.read(500_000).decode("utf-8", "replace") if url.endswith("/robots.txt") else ""
+            with urllib.request.build_opener(Stay).open(urllib.request.Request(url, headers=AGENT), timeout=25) as r:
+                return r.status, r.read(512_000).decode("utf-8-sig", "replace") if url.endswith("/robots.txt") else ""
         except urllib.error.HTTPError as e:
-            return e.code, ""
+            return e.code, e.headers.get("Location") or ""
         except (OSError, ValueError, http.client.HTTPException):
             if left:
                 time.sleep(10)
     return None, ""
+
+
+def plain(text):
+    """An address with every sign written in one way: "~" for "%7E", "%C3%A9" for "é" and "%c3%a9"."""
+    text = quote(text, safe="%/:?#[]@!$&'()*+,;=~")
+    return re.sub("%[0-9A-Fa-f]{2}", lambda m: unquote(m[0]) if re.fullmatch(r"[\w.~-]", unquote(m[0]), re.A) else m[0].upper(), text)
 
 
 def rules_in(text):
@@ -168,58 +182,79 @@ def rules_in(text):
     Python's own reader takes a "*" inside a rule for a letter in some versions, so it is not used."""
     groups, names, fresh = {}, [], False
     for line in text.splitlines():
-        key, colon, value = line.split("#")[0].partition(":")
+        key, _, value = line.split("#")[0].partition(":")
         key, value = key.strip().lower(), value.strip()
         if key == "user-agent":
-            names = names + [value.lower()] if fresh else [value.lower()]
+            name = value.split("/")[0].lower()
+            names = names + [name] if fresh else [name]
             fresh = True
-        elif colon and key:
+        elif key in ("allow", "disallow", "crawl-delay"):       # any other line, such as a sitemap, belongs to no group
             fresh = False
             for name in names:
                 groups.setdefault(name, []).append((key, value))
     mine = groups.get(NAME, groups.get("*", []))
     if any(key == "crawl-delay" for key, _ in mine):
         return None
-    return [(key == "allow", value) for key, value in mine if key in ("allow", "disallow") and value]
+    return [(key == "allow", plain(value)) for key, value in mine if key != "crawl-delay" and value]
 
 
 def may_ask(rules, url):
     """The longest rule that fits the address decides, and an open one wins a tie."""
     if rules is None:
         return False
-    path = url.split("/", 3)[3] if url.count("/") > 2 else ""
+    path = "/" + plain(url.split("/", 3)[3] if url.count("/") > 2 else "")
     fits = [(len(pattern), is_open) for is_open, pattern in rules
-            if re.match(".*".join(map(re.escape, pattern.removesuffix("$").split("*"))) + ("$" if pattern[-1] == "$" else ""), "/" + path)]
+            if re.match(".*".join(map(re.escape, pattern.removesuffix("$").split("*"))) + ("$" if pattern[-1] == "$" else ""), path)]
     return max(fits)[1] if fits else True
 
 
 def look_at_links(pages, ask):
-    """(faults, servers and addresses that did not answer)."""
-    where, hosts = {}, {}
+    """(faults, addresses that nobody answered for). One address after the other, so that no server is hurried."""
+    where, rules, codes, closed = {}, {}, {}, Counter()
     for name, text in pages.items():
         for url in re.findall(r'<a [^>]*href="(https?://[^"]+)"', text):
             where.setdefault(html.unescape(url).split("#")[0], name)
-    for url in where:
-        hosts.setdefault(urlsplit(url).netloc, []).append(url)
 
-    def visit(host):                                    # one address after the other on each server
+    def rules_of(host):
         code, text = ask("https://%s/robots.txt" % host)
-        if code is None:
-            return {url: None for url in hosts[host]}
-        rules = rules_in(text) if code == 200 else [] if code in (404, 410) else None   # any other answer is a "no"
-        return {url: ask(url)[0] for url in hosts[host] if may_ask(rules, url)}
+        for _ in range(5):
+            if code not in MOVED:
+                break
+            code, text = ask(urljoin("https://%s/robots.txt" % host, text))
+        if code is None or code >= 500:
+            return SILENT
+        return rules_in(text) if code == 200 else [] if code in (404, 410) else None        # any other answer is a "no"
 
-    codes = {}
-    with ThreadPoolExecutor(8) as pool:
-        for part in pool.map(visit, hosts):
-            codes.update(part)
-    closed = Counter(urlsplit(url).netloc for url in set(where) - set(codes))
-    print("links: %d of %d addresses asked; closed to programs: %s" % (
-        len(codes), len(where), ", ".join("%s (%d)" % host for host in sorted(closed.items())) or "none"))
+    def look(url):
+        """The status at the end of the way; None when a server on it is closed to programs."""
+        for _ in range(8):
+            host = urlsplit(url).netloc
+            if host not in rules:
+                rules[host] = rules_of(host)
+            if rules[host] == SILENT:
+                raise CannotLook("%s: no answer for its robots.txt" % host)
+            if not may_ask(rules[host], url):
+                closed[host] += 1
+                return None
+            code, to = ask(url)
+            if code is None:
+                raise CannotLook(url)
+            if code not in MOVED or not to:
+                return code
+            url = urljoin(url, to).split("#")[0]
+        return code
+
+    silent = []
+    for url in where:
+        try:
+            codes[url] = look(url)
+        except CannotLook as e:
+            silent.append("%s links to %s (%s)" % (where[url], url, e))
+    print("links: %d addresses, %d answered; closed to programs: %s" % (
+        len(where), sum(c is not None for c in codes.values()), ", ".join("%s (%d)" % host for host in sorted(closed.items())) or "none"))
     odd = sorted((c, u) for u, c in codes.items() if c not in (None, 200, 404, 410))
     print("links: neither yes nor no: %s" % (", ".join("%s (%d)" % (u, c) for c, u in odd) or "none"))
-    return (["%s links to %s: %d" % (where[u], u, c) for u, c in codes.items() if c in (404, 410)],
-            sorted(u for u, c in codes.items() if c is None))
+    return ["%s links to %s: %d" % (where[u], u, c) for u, c in codes.items() if c in (404, 410)], silent
 
 
 def main(get=fetch, ask=ask):
