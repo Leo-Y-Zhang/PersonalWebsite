@@ -39,7 +39,8 @@ class World:
     def __init__(self):
         self.values = {name: [rows[k] for k in sorted(rows)] for name, rows in check_live.tables(VDW).items()}
         self.terms = {name: places[0] for name, places in check_live.claimed(HOME).items()}
-        self.terms.update({name: {8, 9} for name in check_live.BISHOPS})
+        self.terms.update({name: set(range(10, 16)) for name in check_live.BISHOPS})
+        self.terms.update(A289145=set(range(9, 16)), A289169=set(range(9, 17)), A381795=set(range(8, 16)))
         self.merged, self.author, self.found = "2026-12-26T10:00:00Z", "Leo-Y-Zhang", 3
         self.codes, self.down = {}, set()
 
@@ -75,16 +76,16 @@ class WholeProgram(unittest.TestCase):
             self.assertIn(word, text)
 
     def test_a_world_that_agrees_is_true(self):
-        self.expect(0, "174 terms in 21 sequences, the OEIS 174 in 21", "93 values", "5 on the page, 5 merged")
+        self.expect(0, "207 terms in 21 sequences, the OEIS 207 in 21", "93 values", "5 on the page, 5 merged")
 
     def test_one_term_more_or_fewer(self):
-        self.world.terms["A290719"].add(12)
-        self.expect(1, "174 terms in 21 sequences on the page, 175 in 21")
+        self.world.terms["A290719"].add(16)
+        self.expect(1, "207 terms in 21 sequences on the page, 208 in 21")
 
     def test_a_term_in_the_wrong_sequence_although_the_total_is_right(self):
         self.world.terms["A319381"] = self.world.terms["A319381"] - {50}
         self.world.terms["A323586"] = self.world.terms["A323586"] | {41}
-        self.expect(1, "174 terms in 21 sequences, the OEIS 174 in 21", "A319381, the page names", "A323586, the page names")
+        self.expect(1, "207 terms in 21 sequences, the OEIS 207 in 21", "A319381, the page names", "A323586, the page names")
 
     def test_another_value_and_a_new_one_in_the_vdw_table(self):
         self.world.values["A217058"][12] = 58
