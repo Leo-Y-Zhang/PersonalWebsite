@@ -34,7 +34,7 @@ def one(pattern, page):
 class OeisCount(unittest.TestCase):
     def setUp(self):
         self.stated = one(r"<p>(\d+) terms across (\d+) OEIS sequences have been accepted\. "
-                          r"The figure was re-derived from the live OEIS on ([^.]+)\.</p>", HOME)
+                          r"The figure was brought up to date on ([^.]+)\.</p>", HOME)
 
     def test_the_list_adds_up_to_the_count(self):
         lines = re.findall(r"<li>(.*?)</li>", one(r'<ul class="math-lines">(.*?)</ul>', HOME), re.S)
@@ -60,7 +60,7 @@ class OeisCount(unittest.TestCase):
         top = one(r"<dt>(\d+) terms</dt><dd>accepted into [^<]*"
                   r'<a href="#mathematics">across (\d+) sequences</a> \(([^)]+)\)</dd>', HOME)
         notes = one(r"<strong>(\d+) terms across (\d+) sequences</strong> have been accepted into the OEIS; "
-                    r"the count was re-derived from the live OEIS on ([^.]+)\.", NOTES)
+                    r"the count was brought up to date on ([^.]+)\.", NOTES)
         self.assertEqual(top, self.stated)
         self.assertEqual(notes, self.stated)
 
